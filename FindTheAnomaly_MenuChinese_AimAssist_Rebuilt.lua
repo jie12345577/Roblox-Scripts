@@ -2732,6 +2732,7 @@ local function show(m, col, txt, fill)
     local e = espFor(m)
     e.hl.Adornee = m
     e.hl.FillColor, e.hl.OutlineColor = col, col
+    e.hl.OutlineTransparency = 0.48
     e.hl.FillTransparency = fill or 0.7
 end
 loop(0.25, function()
@@ -2743,12 +2744,12 @@ loop(0.25, function()
         if s and s.dead then -- nothing
         elseif s and s.monster then
             local live = rank(s) >= 100
-            col, txt, fill = live and RED or PURPLE, (m.Name == "Crawler" and "Ceiling Crawler" or "Runner") .. (live and " · ANOMALY" or ""), live and 0.45 or 0.7
-        elseif s and S.ESP and S.Detect and (s.confirmed or s.sure) then col, txt, fill = RED, "ANOMALY · " .. (s.confirmed and "scanner" or s.sure), 0.45 -- red = certain
+            col, txt, fill = live and RED or PURPLE, (m.Name == "Crawler" and "Ceiling Crawler" or "Runner") .. (live and " · ANOMALY" or ""), live and 0.80 or 0.7
+        elseif s and S.ESP and S.Detect and (s.confirmed or s.sure) then col, txt, fill = RED, "ANOMALY · " .. (s.confirmed and "scanner" or s.sure), 0.80 -- red = certain
         elseif s and S.ESP and S.Detect and not s.clean and rank(s) > 0.5 then -- orange = fixed rules and learned clues agree, yellow = only one of them
             local c = learnConf()
             local both = staticScore(s) * (1 - 0.6 * c) > 0.5 and (s.L or 0) * 2 * c > 0.5
-            col, fill = both and m == top and ORANGE or YELLOW, m == top and 0.5 or 0.7 -- only the strongest suspect stays orange; weaker ones drop to yellow
+            col, fill = both and m == top and ORANGE or YELLOW, m == top and 0.84 or 0.86 -- only the strongest suspect stays orange; weaker ones drop to yellow
             txt = (m == top and "Top · " or "") .. (both and "Suspect + Learned · " .. whyOf(s):gsub("^Learned · ", "") or whyOf(s))
         elseif s and S.Trust and s.clean then col, txt = GREEN, "Trusted · " .. (s.wrong and "game said normal" or "scan clean")
         elseif s and S.Trust and S.Detect and watching() and os.clock() - run.watchAt > 4 then col, txt, fill = WHITE, "No tell seen yet", 0.9
