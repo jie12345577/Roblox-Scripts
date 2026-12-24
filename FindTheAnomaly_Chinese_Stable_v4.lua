@@ -2703,8 +2703,8 @@ local function show(m, col, txt, fill)
     local e = espFor(m)
     e.hl.Adornee = m
     e.hl.FillColor, e.hl.OutlineColor = col, col
-    e.hl.OutlineTransparency = 0.78
-    e.hl.FillTransparency = math.clamp((fill or 0.7) + 0.12, 0.82, 0.98)
+    e.hl.OutlineTransparency = 0.42
+    e.hl.FillTransparency = math.clamp((fill or 0.7) - 0.08, 0.58, 0.82)
     local head = m:FindFirstChild("Head")
     if head then
         if not e.bill then
