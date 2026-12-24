@@ -166,7 +166,7 @@ local S = {
     -- anomaly
     Detect = true, ESP = true, Trust = true, TellNotify = true, Learn = true, Logger = false,
     AutoScan = false, ScanUnknown = false,
-    AutoShoot = false, AutoAim = false, ShootMode = "Scan confirms", ShootDelay = 2, HoldNoShoot = true,
+    AutoShoot = false, ShootMode = "Scan confirms", ShootDelay = 2, HoldNoShoot = true,
     -- run
     NextWagon = false, AutoBrake = false, AutoScavenge = false, AutoCards = false, AutoRadio = false, AutoCoin = false, BuyCoin = false, CoinKeep = 500, AutoQTE = false,
     AutoReady = false, AutoSkip = false, AfterRun = "Off", Farm = false, Patrol = true, Krampus = true, KrampusVote = "Continue",
@@ -2081,117 +2081,41 @@ local function shootMin() -- auto farm: red right away; tells can show up late, 
 end
 local rp = RaycastParams.new()
 rp.FilterType = Enum.RaycastFilterType.Exclude
-local function clearShot(m, preferredPoint)
+local function clearShot(m)
     local cam = workspace.CurrentCamera
+    if not (cam and m and m.Parent) then return end
     rp.FilterDescendantsInstances = {LP.Character}
-    if run.event == "Decouple" then -- the split keeps a DecoupleBlock in place while the half with the anomaly leaves (BrakeFX), so it sits right on the line: ignore it
+    if run.event == "Decouple" then
         local db = workspace:FindFirstChild("DecoupleBlock", true)
         if db then rp.FilterDescendantsInstances = {LP.Character, db} end
     end
-    local function tryPoint(point)
-        if not point then return end
-        local vp, onScreen = cam:WorldToViewportPoint(point)
-        if not onScreen or vp.Z <= 0 then return end
+    local function try(p)
+        if not p then return end
+        local vp, visible = cam:WorldToViewportPoint(p.Position)
+        local size = cam.ViewportSize
+        if not visible or vp.Z <= 0 or vp.X < 0 or vp.Y < 0 or vp.X > size.X or vp.Y > size.Y then return end
         local o = cam.CFrame.Position
-        local delta = point - o
+        local delta = p.Position - o
         if delta.Magnitude < 0.01 then return end
         local hit = workspace:Raycast(o, delta.Unit * (delta.Magnitude + 2), rp)
         if hit and hit.Instance:IsDescendantOf(m) then return o, delta.Unit end
     end
-    local candidates = {}
-    for _, p in ipairs(m:GetDescendants()) do
-        if p:IsA("BasePart") and p:FindFirstAncestorOfClass("Model") == m then
-            candidates[#candidates + 1] = p.Position
-            local half = p.Size * 0.42
-            for _, x in ipairs({-1, 1}) do
-                for _, y in ipairs({-1, 1}) do
-                    for _, z in ipairs({-1, 1}) do
-                        candidates[#candidates + 1] = p.CFrame:PointToWorldSpace(Vector3.new(half.X*x, half.Y*y, half.Z*z))
-                    end
-                end
-            end
-        end
-    end
-    local best, bestScore
-    local vpSize = cam.ViewportSize
-    for _, point in ipairs(candidates) do
-        local vp, visible = cam:WorldToViewportPoint(point)
-        if visible and vp.Z > 0 and vp.X >= 0 and vp.Y >= 0 and vp.X <= vpSize.X and vp.Y <= vpSize.Y then
-            local score = (Vector2.new(vp.X, vp.Y) - vpSize/2).Magnitude
-            if not bestScore or score < bestScore then best, bestScore = point, score end
-        end
-    end
-    -- Use the exact point selected by the camera aim when supplied. This prevents
-    -- the aim loop and the firing loop from choosing different body parts.
-    if preferredPoint then
-        local o, d = tryPoint(preferredPoint)
+    -- Keep the original hit priority: torso/root first, then head.
+    for _, name in ipairs({"HumanoidRootPart", "UpperTorso", "Head"}) do
+        local o, d = try(m:FindFirstChild(name))
         if o then return o, d end
     end
-    return tryPoint(best)
-end
--- Independent camera aim: checks visible points across each suspect's body, including corners.
--- This works even when only part of the body enters the screen; it never moves the player's character.
-local liveChaser -- assigned below; the moving phase aims at the active Chaser
-local function approachTarget(m)
-    local tr, r = m and m:FindFirstChild("HumanoidRootPart"), root()
-    if not (tr and r) then return end
-    local away = (r.Position - tr.Position) * Vector3.new(1, 0, 1)
-    if away.Magnitude < 0.1 then away = Vector3.new(0, 0, 1) end
-    -- Stop at a safe aiming distance instead of walking into the passenger.
-    local goal = tr.Position + away.Unit * 9
-    moveTo(Vector3.new(goal.X, 0, goal.Z))
-end
-local function bestVisibleAimPoint(m, cam)
-    if not (m and m.Parent and cam) then return end
-    local centre = cam.ViewportSize / 2
-    local bestPoint, bestScore
-    for _, part in ipairs(m:GetDescendants()) do
-        if part:IsA("BasePart") and part:FindFirstAncestorOfClass("Model") == m then
-            local h = part.Size * 0.42
-            local pts = {part.Position}
-            for _, x in ipairs({-1,1}) do for _, y in ipairs({-1,1}) do for _, z in ipairs({-1,1}) do
-                pts[#pts+1] = part.CFrame:PointToWorldSpace(Vector3.new(h.X*x,h.Y*y,h.Z*z))
-            end end end
-            for _, point in ipairs(pts) do
-                local v, ok = cam:WorldToViewportPoint(point)
-                if ok and v.Z > 0 and v.X >= 0 and v.Y >= 0 and v.X <= cam.ViewportSize.X and v.Y <= cam.ViewportSize.Y then
-                    local score = (Vector2.new(v.X,v.Y)-centre).Magnitude
-                    if not bestScore or score < bestScore then bestPoint,bestScore=point,score end
-                end
-            end
+    -- Loose End can use a non-standard rig; fall back to its largest body part.
+    local big, size
+    for _, p in ipairs(m:GetDescendants()) do
+        if p:IsA("BasePart") and p:FindFirstAncestorOfClass("Model") == m then
+            local sz = p.Size.Magnitude
+            if not size or sz > size then big, size = p, sz end
         end
     end
-    return bestPoint
+    return try(big)
 end
-conn(RunS.RenderStepped, function()
-    if not on("AutoAim") or not inRun() or A("Reloading") or A("BrakeCam") or A("FightCam") then return end
-    local cam = workspace.CurrentCamera
-    if not cam then return end
-    local target = watching() and (run.shootTarget or topSuspect(1)) or (liveChaser and liveChaser())
-    if watching() and not target then
-        for m, st in pairs(sus) do
-            if m.Parent and not st.dead and not st.clean and (st.sure or st.confirmed or st.monster) then target = m break end
-        end
-    end
-    local point = target and bestVisibleAimPoint(target, cam)
-    if not point and target then
-        -- If the passenger is outside the screen, first turn toward its body and walk
-        -- into a clear viewing angle; do not wait forever for an already-visible target.
-        local part = target:FindFirstChild("Head") or target:FindFirstChild("HumanoidRootPart")
-        if part then
-            point = part.Position
-            if watching() then approachTarget(target) end
-        end
-    end
-    if not point then return end
-    run.aimPoint, run.aimTarget = point, target
-    local origin = cam.CFrame.Position
-    local delta = point - origin
-    if delta.Magnitude < 0.01 then return end
-    local desired = CFrame.lookAt(origin, point)
-    cam.CFrame = cam.CFrame:Lerp(desired, 0.4)
-end)
-
+local liveChaser
 -- The Runner: the game finds the Chaser anywhere under workspace.Runs (RunFX), not only in a wagon's Passengers, and a Run can start
 -- between wagons. Logged 2026-12-11: the hub never saw it, stood still, and got caught 3 s after "Run". Track every Chaser as it's added.
 local CHASERS = setmetatable({}, {__mode = "k"})
@@ -2239,19 +2163,9 @@ loop(0.15, function()
     local min = run.event == "Empty" and 100 or shootMin() -- "Empty or not?": the wagon may hold no anomaly, so only a scan-confirmed one is shot
     local m = topSuspect(min)
     if not m then run.shootTarget = nil return end
-    -- topSuspect already ranks certain targets above uncertain ones. Do not replace
-    -- it with the first item from pairs(sus): table iteration order is arbitrary and
-    -- was able to make the camera and the shot select different passengers.
+    -- Fire only when the original-priority body part is inside the screen and unobstructed.
     run.shootTarget = m
-    local aimPoint
-    if S.AutoAim then
-        local cam = workspace.CurrentCamera
-        aimPoint = cam and bestVisibleAimPoint(m, cam)
-        if not aimPoint then return end
-        local delta = aimPoint - cam.CFrame.Position
-        if delta.Magnitude < 0.01 or cam.CFrame.LookVector:Dot(delta.Unit) < 0.9985 then return end
-    end
-    local o, d = clearShot(m, aimPoint)
+    local o, d = clearShot(m)
     if not o and min <= 0.5 and A("TimeLeft", 99) <= 3 and not (sus[m].sure or sus[m].confirmed or sus[m].monster) then
         -- guessing with the clock almost out: walking round a seat screen takes longer than the time left (2026-12-20: timed out
         -- with a full wagon in view). Take the best-ranked suspect that can be hit from right here instead.
@@ -2265,9 +2179,8 @@ loop(0.15, function()
         end
     end
     if not o then
-        -- With aim assist enabled, approach the selected suspect while keeping
-        -- enough distance to turn and line up the shot. Otherwise stay put.
-        if S.AutoAim then approachTarget(m) else moveTo(nil) end
+        -- No camera steering or automatic approach: wait until the target enters the screen. 
+        moveTo(nil)
         return
     end
     if run.parasite and not (sus[m] and sus[m].sure == PARA_TXT) then return end -- the Hitchhiker jumped (or is mid-flight) since this target was picked
@@ -2830,8 +2743,7 @@ T:section("扫描器")
 T:toggle("自动扫描可疑乘客​​", "AutoScan", save, "使用扫描次数确认当前最可疑的乘客；目标超出范围时会尝试靠近。")
 T:toggle("没有异常线索时也扫描​​", "ScanUnknown", save, "连续 3 秒没有发现异常线索时，扫描最近的未检查乘客，会消耗更多扫描次数。")
 T:section("自动射击")
-T:toggle("自动瞄准（平滑转向）​​", "AutoAim", save, "平滑转动摄像机准星；目标必须在屏幕范围内且射线无遮挡。默认关闭。")
-T:toggle("自动开枪（仅限视野内）​​", "AutoShoot", save, "仅当目标位于屏幕范围内且射线无遮挡时开枪；开启自动瞄准后会等待准星对准。默认关闭。")
+T:toggle("自动开枪（仅限视野内）​​", "AutoShoot", save, "不转动摄像机、不自动靠近；只有目标身体部位进入屏幕且射线无遮挡时才开枪。默认关闭。")
 T:choice("射击判定条件", "ShootMode", {"扫描确认", "强异常线索", "任意异常线索"}, save, "Scan confirms = safest. A wrong shot costs a life. Auto farm uses its own rules: certain tells at once, the strongest suspect in the last 15 s.")
 T:slider("开枪前等待（秒）", "ShootDelay", 0, 15, 0.5, save, "车厢开始后等待多少秒才允许自动射击。")
 T:toggle("Hold fire on 'Don't shoot' events​​", "HoldNoShoot", save, "Lets the 'trust them' event end the ride for the trust ending.")
