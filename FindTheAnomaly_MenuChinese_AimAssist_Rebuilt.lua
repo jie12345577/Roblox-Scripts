@@ -2028,7 +2028,10 @@ loop(0.5, function()
 end)
 
 ----------------------------------------------------------------- shooting (the game's own gun, one shot like a click)
-local SHOOT_MIN = {["Scan confirms"] = 100, ["Strong tell"] = 3, ["Any tell"] = 2}
+local SHOOT_MIN = {
+    ["Scan confirms"] = 100, ["Strong tell"] = 3, ["Any tell"] = 2,
+    ["扫描确认"] = 100, ["强异常线索"] = 3, ["任意异常线索"] = 2
+}
 local function shootMin() -- auto farm: red right away; tells can show up late, so others wait until the clock runs low
     if not S.Farm then return SHOOT_MIN[S.ShootMode] or 100 end -- the farm keeps its own rules even if you also switch Auto shoot on (it used to fall back to "Scan confirms" and stop guessing)
     local t = A("TimeLeft", 99)
