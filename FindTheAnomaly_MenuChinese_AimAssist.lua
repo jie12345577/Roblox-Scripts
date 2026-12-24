@@ -2096,6 +2096,24 @@ local function liveChaser()
     end
     return best
 end
+-- Independent aim-assist loop: only confirmed anomalies, already on-screen, with an unobstructed ray.
+loop(0.05, function()
+    if not (on("AutoAim") and inRun()) or A("Reloading") or A("BrakeCam") or A("FightCam") then return end
+    local target
+    if run.event == "Decouple" then
+        for m, st in pairs(sus) do
+            if m.Parent and not st.dead and not st.clean and (st.sure or st.confirmed or st.monster) then target = m break end
+        end
+    else
+        target = topSuspect(100)
+        local st = target and sus[target]
+        if not (st and (st.sure or st.confirmed or st.monster)) then target = nil end
+    end
+    if target then
+        local o = clearShot(target)
+        if o then aimAt(target) end
+    end
+end)
 loop(0.1, function() -- shoot it the moment there's a clear line, otherwise back away (the game's tip: get distance, turn around, shoot)
     if not (on("AutoShoot") and inRun()) or A("Reloading") or A("BrakeCam") or A("FightCam") then return end
     local ch = liveChaser()
@@ -2154,6 +2172,8 @@ loop(0.15, function()
         end
     end
     if o and S.AutoAim then
+        local aimState = sus[m]
+        if not (aimState and (aimState.sure or aimState.confirmed or aimState.monster)) then return end
         if not aimAt(m) then return end
         local cam = workspace.CurrentCamera
         if not cam then return end
