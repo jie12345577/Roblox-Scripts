@@ -1058,7 +1058,11 @@ task.spawn(function()
 end)
 
 -- Startup diagnostics: console only, so nothing covers the game view.
-task.delay(6, function()
+task.delay(1, function()
+    for _ = 1, 20 do
+        if seedStatus ~= "等待下载" then break end
+        task.wait(1)
+    end
     local function countKeys(t)
         local n = 0
         for _ in pairs(type(t) == "table" and t or {}) do n = n + 1 end
