@@ -158,7 +158,7 @@ local S = {
     -- anomaly
     Detect = true, ESP = true, Trust = true, TellNotify = true, Learn = true, Logger = false,
     AutoScan = false, ScanUnknown = false,
-    AutoShoot = false, ShootMode = "Scan confirms", ShootDelay = 2, HoldNoShoot = true,
+    AutoShoot = false, ShootMode = "扫描确认", ShootDelay = 2, HoldNoShoot = true,
     -- run
     NextWagon = false, AutoBrake = false, AutoScavenge = false, AutoCards = false, AutoRadio = false, AutoCoin = false, BuyCoin = false, CoinKeep = 500, AutoQTE = false,
     AutoReady = false, AutoSkip = false, AfterRun = "Off", Farm = false, Patrol = true, Krampus = true, KrampusVote = "Continue",
@@ -2114,9 +2114,9 @@ loop(0.5, function()
 end)
 
 ----------------------------------------------------------------- shooting (the game's own gun, one shot like a click)
-local SHOOT_MIN = {["Scan confirms"] = 100, ["Strong tell"] = 3, ["Any tell"] = 2}
-local function shootMin() -- auto farm: red right away; tells can show up late, so others wait until the clock runs low
-    if not S.Farm then return SHOOT_MIN[S.ShootMode] or 100 end -- the farm keeps its own rules even if you also switch Auto shoot on (it used to fall back to "Scan confirms" and stop guessing)
+local SHOOT_MIN = {["扫描确认"] = 100, ["强异常线索"] = 3, ["任意异常线索"] = 2, ["Scan confirms"] = 100, ["Strong tell"] = 3, ["Any tell"] = 2}
+local function shootMin() -- normal play follows the selected mode; auto farm alone uses the original countdown thresholds
+    if not S.Farm then return SHOOT_MIN[S.ShootMode] or 100 end -- migrate old saved English values without changing their meaning
     local t = A("TimeLeft", 99)
     if t <= 2 then return 0 end -- out of time: a guess beats losing the life to the clock (soft ratio breaks ties)
     if t <= 6 then return 0.5 end -- weak but real hunch
@@ -2808,8 +2808,8 @@ T:section("扫描器")
 T:toggle("自动扫描可疑乘客​​", "AutoScan", save, "使用扫描次数确认当前最可疑的乘客；目标超出范围时会尝试靠近。")
 T:toggle("没有异常线索时也扫描​​", "ScanUnknown", save, "连续 3 秒没有发现异常线索时，扫描最近的未检查乘客，会消耗更多扫描次数。")
 T:section("自动射击")
-T:toggle("自动开枪（仅限扫描确认）​​", "AutoShoot", save, "只对扫描器确认的异常开枪；不转动摄像机。射线被座位或其他物体挡住时不会开枪，会尝试沿过道靠近。默认关闭。")
-T:choice("射击判定条件", "ShootMode", {"扫描确认"}, save, "已锁定为扫描确认：普通自动射击和自动刷关均不会因强异常线索或倒计时而猜测开枪。")
+T:toggle("自动开枪​​", "AutoShoot", save, "按下方射击判定条件自动选择目标；红色确定异常可直接射击。不会转动摄像机，目标被遮挡时会尝试沿过道靠近。默认关闭。")
+T:choice("射击判定条件", "ShootMode", {"扫描确认", "强异常线索", "任意异常线索"}, save, "扫描确认：红色确定异常直接射击，其他目标需扫描确认；强异常线索：达到强线索阈值即可射击；任意异常线索：达到普通线索阈值即可射击。普通模式不启用倒计时猜测；自动刷关保留原作者倒计时阈值。")
 T:slider("开枪前等待（秒）", "ShootDelay", 0, 15, 0.5, save, "车厢开始后等待多少秒才允许自动射击。")
 T:toggle("Hold fire on 'Don't shoot' events​​", "HoldNoShoot", save, "Lets the 'trust them' event end the ride for the trust ending.")
 
