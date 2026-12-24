@@ -145,7 +145,7 @@ G.HFTA = H
 print("[Find The Anomaly Hub] by Stizzyyy · always free & keyless · rscripts.net/@Stizzyyy | Release stz-1b1cd0b40b07ca63 | Author stz-auth-v1")
 function H.Unload() H.alive = false for _, c in ipairs(H.conns) do pcall(c.Disconnect, c) end for _, i in ipairs(H.insts) do pcall(i.Destroy, i) end end -- replaced once fully loaded
 
-local Players = game:GetService("玩家高亮")
+local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local TS = game:GetService("TweenService")
 local Http = game:GetService("HttpService")
@@ -410,7 +410,7 @@ Tog.InputBegan:Connect(function() togAt = Tog.AbsolutePosition end)
 Tog.Activated:Connect(function() if togAt and (Tog.AbsolutePosition - togAt).Magnitude > 6 then return end Win.Visible = not Win.Visible end)
 H.Tog = Tog
 
--- sidebar: "菜单" list straight on the glass, active item marked by an accent bar on the window edge
+-- sidebar: "MENU" list straight on the glass, active item marked by an accent bar on the window edge
 -- it scrolls (clipped above the account card) once a hub has more tabs than fit
 local Side = inst("ScrollingFrame", {Position = UDim2.fromOffset(0, 76), Size = UDim2.new(0, 164, 1, -150), BackgroundTransparency = 1, BorderSizePixel = 0,
     ScrollBarThickness = 2, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y}, Win)
@@ -427,11 +427,11 @@ do
 local Acc = inst("Frame", {Position = UDim2.new(0, 16, 1, -62), Size = UDim2.fromOffset(150, 48), BackgroundTransparency = 1}, Win)
 WS.parts[#WS.parts + 1] = Acc
 local av = inst("ImageLabel", {BackgroundColor3 = WHITE, BackgroundTransparency = 0.92, Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(0, 5),
-    Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(game:GetService("玩家高亮").LocalPlayer.UserId) .. "&w=48&h=48"}, Acc)
+    Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(game:GetService("Players").LocalPlayer.UserId) .. "&w=48&h=48"}, Acc)
 corner(av, "pill") rim(av, 0.35)
-th(inst("TextLabel", {Text = game:GetService("玩家高亮").LocalPlayer.DisplayName, FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
+th(inst("TextLabel", {Text = game:GetService("Players").LocalPlayer.DisplayName, FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
     Position = UDim2.fromOffset(48, 7), Size = UDim2.new(1, -50, 0, 18), TextXAlignment = Enum.TextXAlignment.Left}, Acc), "TextColor3", "text")
-th(inst("TextLabel", {Text = "@" .. game:GetService("玩家高亮").LocalPlayer.Name, FontFace = face(), TextSize = 10, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
+th(inst("TextLabel", {Text = "@" .. game:GetService("Players").LocalPlayer.Name, FontFace = face(), TextSize = 10, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
     Position = UDim2.fromOffset(48, 25), Size = UDim2.new(1, -50, 0, 14), TextXAlignment = Enum.TextXAlignment.Left}, Acc), "TextColor3", "muted")
 end
 local Pages = inst("Frame", {Position = UDim2.fromOffset(184, 80), Size = UDim2.new(1, -198, 1, -94), BackgroundTransparency = 1}, Win)
@@ -757,7 +757,7 @@ task.defer(function()
     T:section("Preset")
     local names = {} for _, p in ipairs(PRESETS) do names[#names + 1] = p.name end
     local repaintPickers = {}
-    T:choice("主题设置", "preset", names, function()
+    T:choice("Theme", "preset", names, function()
         TH.primary, TH.secondary = nil, nil -- a new preset brings its own accents
         applyTheme()
         for _, f in ipairs(repaintPickers) do f() end
@@ -1326,7 +1326,7 @@ local function passengers()
     if not runs then return t end
     for _, r in ipairs(runs:GetChildren()) do
         for _, w in ipairs(r:GetChildren()) do
-            local P = w:FindFirstChild("乘客高亮")
+            local P = w:FindFirstChild("Passengers")
             if P then for _, m in ipairs(P:GetChildren()) do if m:IsA("Model") and m:FindFirstChildOfClass("Humanoid") then t[#t + 1] = m end end end
         end
     end
@@ -1374,7 +1374,7 @@ loop(0.25, function()
     for _, r in ipairs(runs:GetChildren()) do
         for _, w in ipairs(r:GetChildren()) do
             for _, c in ipairs(w:GetChildren()) do
-                local hd = c:IsA("Model") and c.Name ~= "乘客高亮" and not MONSTERS[c.Name] and c:FindFirstChild("Head")
+                local hd = c:IsA("Model") and c.Name ~= "Passengers" and not MONSTERS[c.Name] and c:FindFirstChild("Head")
                 if hd and hd:IsA("BasePart") and hd.Transparency > 0.05 and hd.Transparency < 1 then
                     local best, bd = nil, 3
                     for m, st in pairs(sus) do
@@ -1935,16 +1935,16 @@ local function nearestInCone()
     end
     return best
 end
-local Scanner = Remotes:WaitForChild("扫描器", 10)
+local Scanner = Remotes:WaitForChild("Scanner", 10)
 if Scanner then
     conn(Scanner.OnClientEvent, function(kind, res, p52)
         if kind ~= "Result" then return end
         local m = (typeof(p52) == "Instance" and p52:IsA("Model") and p52) or (run.scanTarget and os.clock() - (run.scanAt or 0) < 8 and run.scanTarget) or nearestInCone()
         local s = m and sus[m]
         if not s then return end
-        if res == "Detected" then s.confirmed = true s.why = "Scanner: ANOMALY" notify("扫描器", "Anomaly confirmed", RED)
+        if res == "Detected" then s.confirmed = true s.why = "Scanner: ANOMALY" notify("Scanner", "Anomaly confirmed", RED)
         else
-            s.clean, s.sure = true, nil notify("扫描器", "Clean passenger", GREEN)
+            s.clean, s.sure = true, nil notify("Scanner", "Clean passenger", GREEN)
             if S.Learn and not s.learned and not s.monster then s.learned = true learnFrom(nil, {s}) BL.learn(s) BL.save() end -- the game said it's normal: its clues count against the rules that flagged it
         end
         run.gotResult = true
@@ -1999,7 +1999,7 @@ local function scan(m)
     run.scanning = false
 end
 loop(0.5, function()
-    if not (on("AutoScan") and Scanner and watching()) or run.scanning or A("ScannerOut") or A("Reloading") or A("游戏难度") == "Nightmare" then return end
+    if not (on("AutoScan") and Scanner and watching()) or run.scanning or A("ScannerOut") or A("Reloading") or A("Difficulty") == "Nightmare" then return end
     if scansLeft() <= 0 then return end
     local m = topSuspect(1)
     if m and (sus[m].confirmed or sus[m].scanTried) then m = nil end
@@ -2064,7 +2064,7 @@ local function clearShot(m)
     return try(big)
 end
 -- The Runner: the game finds the Chaser anywhere under workspace.Runs (RunFX), not only in a wagon's Passengers, and a Run can start
--- between wagons. Logged 2026-12-11: the hub never saw it, stood still, and got caught 3 s after "自动运行". Track every Chaser as it's added.
+-- between wagons. Logged 2026-12-11: the hub never saw it, stood still, and got caught 3 s after "Run". Track every Chaser as it's added.
 local CHASERS = setmetatable({}, {__mode = "k"})
 do local runs = workspace:FindFirstChild("Runs") if runs then
     for _, d in ipairs(runs:GetDescendants()) do if d.Name == "Chaser" and d:IsA("Model") then CHASERS[d] = true end end
@@ -2439,7 +2439,7 @@ loop(0.4, function()
     local cur, nxt
     for _, rr in ipairs(runs and runs:GetChildren() or {}) do
         for _, w in ipairs(rr:GetChildren()) do
-            if w:FindFirstChild("乘客高亮") then
+            if w:FindFirstChild("Passengers") then
                 if w:GetAttribute("DoorLastOpen") == true then cur = w end
                 if w:GetAttribute("DoorStartOpen") == true then nxt = w end
             end
