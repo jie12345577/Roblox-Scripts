@@ -1,17 +1,9 @@
+-- Preserve persistent data between executions.
+-- The original cleanup deleted the adaptive-learning database, settings and normal baseline on every launch.
+-- Keep the unrelated temporary Unknown file cleanup, but never erase learned progress here.
 local deletefile = deletefile or delfile
-if deletefile and isfile then
-   if isfile("FindTheAnomalyUnknown.txt") then
-      deletefile("FindTheAnomalyUnknown.txt")
-   end
-   if isfile("FindTheAnomalyLearn.json") then
-      deletefile("FindTheAnomalyLearn.json")
-   end
-   if isfile("FindTheAnomalyHub.json") then
-      deletefile("FindTheAnomalyHub.json")
-   end
-   if isfile("FindTheAnomalyBaseline.json") then
-      deletefile("FindTheAnomalyBaseline.json")
-   end
+if deletefile and isfile and isfile("FindTheAnomalyUnknown.txt") then
+   deletefile("FindTheAnomalyUnknown.txt")
 end
 
 
