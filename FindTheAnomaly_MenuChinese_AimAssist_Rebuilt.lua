@@ -2210,8 +2210,13 @@ loop(0.15, function()
     local min = run.event == "Empty" and 100 or shootMin() -- "Empty or not?": the wagon may hold no anomaly, so only a scan-confirmed one is shot
     local m = topSuspect(min)
     if not m then run.shootTarget = nil return end
-    -- Fire only when the original-priority body part is inside the screen and unobstructed.
-    run.shootTarget = m
+    -- Restore the original author priority: a confirmed anomaly beats a weaker suspect.
+    if not (sus[m].sure or sus[m].confirmed or sus[m].monster) then
+        for x, st in pairs(sus) do
+            if x.Parent and not st.dead and not st.clean and (st.sure or st.confirmed or st.monster) then m = x break end
+        end
+    end
+    -- Keep the original target-selection logic; only fire when its original-priority body part is on-screen and raycast-confirmed.
     local o, d = clearShot(m)
     if not o and min <= 0.5 and A("TimeLeft", 99) <= 3 and not (sus[m].sure or sus[m].confirmed or sus[m].monster) then
         -- guessing with the clock almost out: walking round a seat screen takes longer than the time left (2026-12-20: timed out
@@ -2225,8 +2230,9 @@ loop(0.15, function()
             end
         end
     end
+    run.shootTarget = m
     if not o then
-        -- No camera steering or automatic approach: wait until the target enters the screen. 
+        -- No camera steering or automatic approach: wait until the selected target enters the screen.
         moveTo(nil)
         return
     end
