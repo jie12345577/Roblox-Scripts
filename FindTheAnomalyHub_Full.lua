@@ -81,12 +81,12 @@ do
         local icon = new("Frame", {Position = UDim2.fromOffset(16, 18), Size = UDim2.fromOffset(52, 52), BackgroundColor3 = BLURPLE}, card)
         new("UICorner", {CornerRadius = UDim.new(0, 14)}, icon)
         new("TextLabel", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "💬", TextSize = 26, Font = Enum.Font.GothamBold, TextColor3 = Color3.new(1, 1, 1)}, icon)
-        new("TextLabel", {Position = UDim2.fromOffset(82, 14), Size = UDim2.new(1, -120, 0, 22), BackgroundTransparency = 1, Text = "Join Stizzyyy's Discord", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 17, TextColor3 = Color3.new(1, 1, 1)}, card)
-        new("TextLabel", {Position = UDim2.fromOffset(82, 36), Size = UDim2.new(1, -96, 0, 18), BackgroundTransparency = 1, Text = "Quicker and early access to my scripts", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.Gotham, TextSize = 13, TextColor3 = Color3.fromRGB(190, 190, 205)}, card)
+        new("TextLabel", {Position = UDim2.fromOffset(82, 14), Size = UDim2.new(1, -120, 0, 22), BackgroundTransparency = 1, Text = "加入 Stizzyyy 的 Discord", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 17, TextColor3 = Color3.new(1, 1, 1)}, card)
+        new("TextLabel", {Position = UDim2.fromOffset(82, 36), Size = UDim2.new(1, -96, 0, 18), BackgroundTransparency = 1, Text = "更快获取脚本更新与抢先体验", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.Gotham, TextSize = 13, TextColor3 = Color3.fromRGB(190, 190, 205)}, card)
         new("TextLabel", {Position = UDim2.fromOffset(82, 54), Size = UDim2.new(1, -96, 0, 16), BackgroundTransparency = 1, Text = "discord.gg/X79eN3ekY8", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = Color3.fromRGB(150, 150, 170)}, card)
-        local yes = new("TextButton", {Position = UDim2.fromOffset(82, 82), Size = UDim2.fromOffset(130, 28), BackgroundColor3 = BLURPLE, Text = "Copy invite", Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.new(1, 1, 1)}, card)
+        local yes = new("TextButton", {Position = UDim2.fromOffset(82, 82), Size = UDim2.fromOffset(130, 28), BackgroundColor3 = BLURPLE, Text = "复制邀请链接", Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.new(1, 1, 1)}, card)
         new("UICorner", {CornerRadius = UDim.new(1, 0)}, yes)
-        local no = new("TextButton", {Position = UDim2.fromOffset(222, 82), Size = UDim2.fromOffset(100, 28), BackgroundColor3 = Color3.fromRGB(45, 45, 56), Text = "No thanks", Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.fromRGB(200, 200, 212)}, card)
+        local no = new("TextButton", {Position = UDim2.fromOffset(222, 82), Size = UDim2.fromOffset(100, 28), BackgroundColor3 = Color3.fromRGB(45, 45, 56), Text = "暂不加入", Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.fromRGB(200, 200, 212)}, card)
         new("UICorner", {CornerRadius = UDim.new(1, 0)}, no)
         local close = new("TextButton", {Position = UDim2.new(1, -30, 0, 8), Size = UDim2.fromOffset(22, 22), BackgroundTransparency = 1, Text = "✕", Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = Color3.fromRGB(160, 160, 175)}, card)
         local alive = true
@@ -99,7 +99,7 @@ do
         yes.MouseButton1Click:Connect(function()
             if not alive then return end
             local copied = pcall(function() (setclipboard or toclipboard)(INVITE) end)
-            yes.Text = copied and "Copied! ✓" or "Link above ↑"
+            yes.Text = copied and "已复制！✓" or "链接见上方 ↑"
             tw(yes, 0.15, {Size = UDim2.fromOffset(138, 30)}) task.wait(0.15) tw(yes, 0.2, {Size = UDim2.fromOffset(130, 28)})
             task.wait(0.9) finish()
         end)
@@ -128,7 +128,7 @@ G.HFTA = H
 print("[Find The Anomaly Hub] by Stizzyyy · always free & keyless · rscripts.net/@Stizzyyy | Release stz-1b1cd0b40b07ca63 | Author stz-auth-v1")
 function H.Unload() H.alive = false for _, c in ipairs(H.conns) do pcall(c.Disconnect, c) end for _, i in ipairs(H.insts) do pcall(i.Destroy, i) end end -- replaced once fully loaded
 
-local Players = game:GetService("Players")
+local Players = game:GetService("玩家")
 local UIS = game:GetService("UserInputService")
 local TS = game:GetService("TweenService")
 local Http = game:GetService("HttpService")
@@ -149,12 +149,12 @@ local S = {
     -- anomaly
     Detect = true, ESP = true, Trust = true, TellNotify = true, Learn = true, Logger = false,
     AutoScan = false, ScanUnknown = false,
-    AutoShoot = false, ShootMode = "Scan confirms", ShootDelay = 2, HoldNoShoot = true,
+    AutoShoot = false, ShootMode = "扫描确认", ShootDelay = 2, HoldNoShoot = true,
     -- run
     NextWagon = false, AutoBrake = false, AutoScavenge = false, AutoCards = false, AutoRadio = false, AutoCoin = false, BuyCoin = false, CoinKeep = 500, AutoQTE = false,
-    AutoReady = false, AutoSkip = false, AfterRun = "Off", Farm = false, Patrol = true, Krampus = true, KrampusVote = "Continue",
+    AutoReady = false, AutoSkip = false, AfterRun = "关闭", Farm = false, Patrol = true, Krampus = true, KrampusVote = "继续",
     -- lobby
-    AutoQueue = false, QueueDiff = "Normal", AutoDaily = false,
+    AutoQueue = false, QueueDiff = "普通", AutoDaily = false,
     -- esp
     PassESP = false, PlayerESP = false, Fullbright = false,
     -- extras
@@ -284,7 +284,7 @@ end
 local Top = inst("Frame", {Size = UDim2.new(1, 0, 0, 70), BackgroundTransparency = 1}, Win)
 th(inst("TextLabel", {Text = "Find The Anomaly Hub", FontFace = face(BOLD), TextSize = 19, BackgroundTransparency = 1,
     Position = UDim2.fromOffset(20, 30), Size = UDim2.new(0, 360, 0, 26), TextXAlignment = Enum.TextXAlignment.Left}, Top), "TextColor3", "text")
-th(inst("TextLabel", {Text = UIS.KeyboardEnabled and "RightShift to hide · F6 pauses" or "", FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1,
+th(inst("TextLabel", {Text = UIS.KeyboardEnabled and "右 Shift 隐藏菜单 · F6 暂停" or "", FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1,
     AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 30), Size = UDim2.new(0, 240, 0, 26), TextXAlignment = Enum.TextXAlignment.Right}, Top), "TextColor3", "muted")
 -- window state: body parts (hidden while minimised), sizes, mode, scale target
 local WS = {parts = {}, sizes = {normal = Vector2.new(620, 430), big = Vector2.new(780, 540)}, mode = "normal", min = false, fit = 1, anim = false}
@@ -393,14 +393,14 @@ Tog.InputBegan:Connect(function() togAt = Tog.AbsolutePosition end)
 Tog.Activated:Connect(function() if togAt and (Tog.AbsolutePosition - togAt).Magnitude > 6 then return end Win.Visible = not Win.Visible end)
 H.Tog = Tog
 
--- sidebar: "MENU" list straight on the glass, active item marked by an accent bar on the window edge
+-- sidebar: "菜单" list straight on the glass, active item marked by an accent bar on the window edge
 -- it scrolls (clipped above the account card) once a hub has more tabs than fit
 local Side = inst("ScrollingFrame", {Position = UDim2.fromOffset(0, 76), Size = UDim2.new(0, 164, 1, -150), BackgroundTransparency = 1, BorderSizePixel = 0,
     ScrollBarThickness = 2, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y}, Win)
 th(Side, "ScrollBarImageColor3", "stroke")
 inst("UIListLayout", {Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder}, Side)
 inst("UIPadding", {PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6)}, Side)
-th(inst("TextLabel", {Text = "MENU", FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), LayoutOrder = -1,
+th(inst("TextLabel", {Text = "菜单", FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), LayoutOrder = -1,
     TextXAlignment = Enum.TextXAlignment.Left}, Side), "TextColor3", "muted").TextTransparency = 0.1
 WS.parts[#WS.parts + 1] = Side
 WS.parts[#WS.parts + 1] = divider(Win, UDim2.fromOffset(170, 80), UDim2.new(0, 1, 1, -96), true)
@@ -410,11 +410,11 @@ do
 local Acc = inst("Frame", {Position = UDim2.new(0, 16, 1, -62), Size = UDim2.fromOffset(150, 48), BackgroundTransparency = 1}, Win)
 WS.parts[#WS.parts + 1] = Acc
 local av = inst("ImageLabel", {BackgroundColor3 = WHITE, BackgroundTransparency = 0.92, Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(0, 5),
-    Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(game:GetService("Players").LocalPlayer.UserId) .. "&w=48&h=48"}, Acc)
+    Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(game:GetService("玩家").LocalPlayer.UserId) .. "&w=48&h=48"}, Acc)
 corner(av, "pill") rim(av, 0.35)
-th(inst("TextLabel", {Text = game:GetService("Players").LocalPlayer.DisplayName, FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
+th(inst("TextLabel", {Text = game:GetService("玩家").LocalPlayer.DisplayName, FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
     Position = UDim2.fromOffset(48, 7), Size = UDim2.new(1, -50, 0, 18), TextXAlignment = Enum.TextXAlignment.Left}, Acc), "TextColor3", "text")
-th(inst("TextLabel", {Text = "@" .. game:GetService("Players").LocalPlayer.Name, FontFace = face(), TextSize = 10, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
+th(inst("TextLabel", {Text = "@" .. game:GetService("玩家").LocalPlayer.Name, FontFace = face(), TextSize = 10, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
     Position = UDim2.fromOffset(48, 25), Size = UDim2.new(1, -50, 0, 14), TextXAlignment = Enum.TextXAlignment.Left}, Acc), "TextColor3", "muted")
 end
 local Pages = inst("Frame", {Position = UDim2.fromOffset(184, 80), Size = UDim2.new(1, -198, 1, -94), BackgroundTransparency = 1}, Win)
@@ -737,7 +737,7 @@ end
 H.applyTheme = applyTheme
 task.defer(function()
     local T = UI.tab("Theme", 999)
-    T:section("Preset")
+    T:section("预设")
     local names = {} for _, p in ipairs(PRESETS) do names[#names + 1] = p.name end
     local repaintPickers = {}
     T:choice("Theme", "preset", names, function()
@@ -745,7 +745,7 @@ task.defer(function()
         applyTheme()
         for _, f in ipairs(repaintPickers) do f() end
     end, "Shared by all my hubs: pick it once and every hub uses it.", TH)
-    T:slider("Glass (transparency %)", "glass", 20, 45, 1, function() applyTheme() end, nil, TH)
+    T:slider("玻璃透明度（%）", "glass", 20, 45, 1, function() applyTheme() end, nil, TH)
     -- colour pickers: hue / saturation / brightness sliders plus a hex box
     local function picker(label, key)
         T:section(label)
@@ -754,7 +754,7 @@ task.defer(function()
         local function readHSV() local h, s, v = cur():ToHSV() hsv.h, hsv.s, hsv.v = math.floor(h * 360 + 0.5), math.floor(s * 100 + 0.5), math.floor(v * 100 + 0.5) end
         readHSV()
         local f = row(T, 40)
-        lbl(f, "Colour")
+        lbl(f, "颜色")
         local sw = inst("Frame", {AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(48, 24), BorderSizePixel = 0, BackgroundColor3 = cur()}, f)
         corner(sw, "pill") rim(sw, 0.55)
         local box = th(inst("TextBox", {Text = "", FontFace = face(MED), TextSize = 12, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -70, 0.5, 0),
@@ -768,17 +768,17 @@ task.defer(function()
             box.Text = "#" .. c:ToHex():upper()
         end
         local function fromHSV() push(Color3.fromHSV(hsv.h / 360, hsv.s / 100, hsv.v / 100)) end
-        paints[#paints + 1] = T:slider("Hue", "h", 0, 360, 1, fromHSV, nil, hsv)
-        paints[#paints + 1] = T:slider("Saturation", "s", 0, 100, 1, fromHSV, nil, hsv)
-        paints[#paints + 1] = T:slider("Brightness", "v", 0, 100, 1, fromHSV, nil, hsv)
+        paints[#paints + 1] = T:slider("色相", "h", 0, 360, 1, fromHSV, nil, hsv)
+        paints[#paints + 1] = T:slider("饱和度", "s", 0, 100, 1, fromHSV, nil, hsv)
+        paints[#paints + 1] = T:slider("亮度", "v", 0, 100, 1, fromHSV, nil, hsv)
         box.FocusLost:Connect(function() local c = hex((box.Text:gsub("#", ""))) if c then push(c) readHSV() for _, p in ipairs(paints) do p() end end end)
         local function repaint() readHSV() for _, p in ipairs(paints) do p() end sw.BackgroundColor3 = cur() box.Text = "#" .. cur():ToHex():upper() end
         repaint()
         repaintPickers[#repaintPickers + 1] = repaint
     end
-    picker("Primary colour", "primary")
-    picker("Secondary colour", "secondary")
-    T:button("Reset to preset colours", function() TH.primary, TH.secondary = nil, nil applyTheme() for _, f in ipairs(repaintPickers) do f() end end)
+    picker("主颜色", "primary")
+    picker("辅助颜色", "secondary")
+    T:button("恢复预设配色", function() TH.primary, TH.secondary = nil, nil applyTheme() for _, f in ipairs(repaintPickers) do f() end end)
     paintTabs()
 end)
 -- end of UI library
@@ -828,7 +828,7 @@ local SURE_SND = {BoneCrack = "Bones crack", Whisper = "Whispers when nobody is 
 local FROZEN = {Frozen = true, Mannequins = true} -- events where every passenger stands still, so any motion is the anomaly
 local NOTICES = {NoShoot = "Don't shoot anyone to get the trust ending", Empty = "The wagon may have no anomaly: auto shoot only fires on a scan-confirmed one", Smoke = "Can't trust your eyes", Parasite = "It jumps between bodies"}
 
-local run = {event = "Off", wagon = 0, watchAt = os.clock(), t0 = nil, coins0 = A("Coins", 0), radioUsed = false, scanning = false, shotAt = 0}
+local run = {event = "关闭", wagon = 0, watchAt = os.clock(), t0 = nil, coins0 = A("Coins", 0), radioUsed = false, scanning = false, shotAt = 0}
 H.run = run
 
 ----------------------------------------------------------------- tell detector
@@ -883,7 +883,7 @@ BL.kind = { -- {which side is abnormal, smallest difference that matters, label}
 }
 BL.GLOBAL = {size = true, asym = true, skin = true, reflpose = true} -- the same for every idle
 function BL.obs(s, f, v) -- record a measurement on this passenger (events change everyone's behaviour, so skip them)
-    if not v or v ~= v or v == math.huge or run.event ~= "Off" or not s.settled then return end
+    if not v or v ~= v or v == math.huge or run.event ~= "关闭" or not s.settled then return end
     if (f == "reach" or f:sub(1, 5) == "grip:") and s.m and (tonumber(s.m:GetAttribute("GestureUntil")) or 0) > workspace.DistributedGameTime then return end -- gestures (pen spin) stretch arms and turn props: not a tell
     local e = s.f[f]
     if not e then s.f[f] = {v, v} else if v > e[1] then e[1] = v end if v < e[2] then e[2] = v end end
@@ -1052,7 +1052,7 @@ local function bump(m, key, pts, why)
     if pts >= 2 and ruleTrust(key, s.idle) >= 0.5 and S.Detect and S.TellNotify and not s.told then s.told = true notify("Tell spotted", why, RED) end
 end
 function BL.check(m, s)
-    if run.event ~= "Off" or s.monster then return end
+    if run.event ~= "关闭" or s.monster then return end
     for f, e in pairs(s.f) do
         local kn, arg = f:match("^([^:]+):?(.*)$")
         local kind = BL.kind[kn]
@@ -1068,7 +1068,7 @@ function BL.check(m, s)
         end
         if kind and hiL and not (kn == "dwell" and hmax >= 10) then -- a prop held at the face the whole time is that idle's normal
             if (kind[1] ~= "lo" and e[1] > hiL) or (kind[1] ~= "hi" and e[2] < loL) then
-                if (kn == "grip" and arg:sub(1, 3) == "Pen") or (kn == "reach" and e[1] > 1.0 and run.event == "Off") then s.sure = s.sure or kind[3](arg) bump(m, "bl:" .. f, 5, kind[3](arg)) else bump(m, "bl:" .. f, 3, kind[3](arg)) end -- pen the wrong way round / an arm past its normal reach: certain
+                if (kn == "grip" and arg:sub(1, 3) == "Pen") or (kn == "reach" and e[1] > 1.0 and run.event == "关闭") then s.sure = s.sure or kind[3](arg) bump(m, "bl:" .. f, 5, kind[3](arg)) else bump(m, "bl:" .. f, 3, kind[3](arg)) end -- pen the wrong way round / an arm past its normal reach: certain
             end
         end
     end
@@ -1133,7 +1133,7 @@ local function watch(m)
                 -- Twitch (The Twitcher): the module jitters exactly five joints - N, RS, RE, RW, W - for 1.8 s,
                 -- re-randomising every 0.04-0.08 s with amplitudes up to ~0.9 rad. Count how many of those five
                 -- were written inside a sliding 1.8 s window; the count is also learned per idle.
-                if not s.dead and run.event == "Off" then
+                if not s.dead and run.event == "关闭" then
                     local TW = {Neck = true, RightShoulder = true, RightElbow = true, RightWrist = true, Waist = true}
                     s.jt = s.jt or {}
                     if TW[d.Name] and deg > 8 then s.jt[d.Name] = os.clock() end
@@ -1207,7 +1207,7 @@ local function watch(m)
                 -- (or a smaller lift) is missed here and left to the learned prophand check - it misses, it never fires on a normal.
                 local dv = d.C0.Position - first.Position
                 local _, rot = (first:Inverse() * d.C0):ToAxisAngle()
-                if pn == "Book" and not (s.dead or s.hit) and run.event == "Off" and dv.Y >= 1 - 1e-3 and math.abs(dv.X) < 1e-3 and math.abs(dv.Z) < 1e-3 and rot < 1e-3 then s.sure = s.sure or "Book floats out of the hands (Weightless Read)" bump(m, "floatbook", 5, s.sure) end
+                if pn == "Book" and not (s.dead or s.hit) and run.event == "关闭" and dv.Y >= 1 - 1e-3 and math.abs(dv.X) < 1e-3 and math.abs(dv.Z) < 1e-3 and rot < 1e-3 then s.sure = s.sure or "Book floats out of the hands (Weightless Read)" bump(m, "floatbook", 5, s.sure) end
                 if not s.settled then last = d.C0 return end
                 local _, ang = (last:Inverse() * d.C0):ToAxisAngle()
                 last = d.C0
@@ -1235,7 +1235,7 @@ local function watch(m)
     for _, d in ipairs(m:GetDescendants()) do listenJoint(d) end
     c(m.DescendantAdded, function(d) listenJoint(d) end) -- joints added later get listeners too
     local function hookSound(snd)
-        local function played() if not s.dead and run.event == "Off" then s.snd[snd.Name] = true s.tok["snd:" .. snd.Name] = true if SURE_SND[snd.Name] and not s.hit then s.sure = s.sure or SURE_SND[snd.Name] bump(m, "sndsure", 5, SURE_SND[snd.Name]) end end end
+        local function played() if not s.dead and run.event == "关闭" then s.snd[snd.Name] = true s.tok["snd:" .. snd.Name] = true if SURE_SND[snd.Name] and not s.hit then s.sure = s.sure or SURE_SND[snd.Name] bump(m, "sndsure", 5, SURE_SND[snd.Name]) end end end
         c(snd.Played, played)
         if snd.IsPlaying then played() end -- it started before the hub saw the instance (a tell creates and plays it at once): same rule, not just a token
     end
@@ -1249,7 +1249,7 @@ local function watch(m)
                 if p.Transparency > 0.05 and p.Transparency < 0.95 then see = see + 1 end -- normal passengers (props included) have no half see-through parts
             end
         end
-        if (dup >= 2 or see >= 3) and run.event == "Off" then s.sure = s.sure or "See-through copies on the body" bump(m, "ghostcopies", 5, "See-through copies on the body") end
+        if (dup >= 2 or see >= 3) and run.event == "关闭" then s.sure = s.sure or "See-through copies on the body" bump(m, "ghostcopies", 5, "See-through copies on the body") end
     end
     task.delay(1.5, ghostScan)
     local function watchFood(d) -- food handed over later still has to shrink when bitten
@@ -1297,7 +1297,7 @@ local function watch(m)
         local v = m:GetAttribute("Idle")
         if k ~= "Idle" or v == "Dead" or s.dead then return end
         if not s.idle then s.idle = v return end
-        if v ~= s.idle and run.event == "Off" then s.sure = "Switched from " .. tostring(s.idle) .. " to " .. tostring(v) .. " (Idle Swap)" bump(m, "swap", 5, s.sure) end
+        if v ~= s.idle and run.event == "关闭" then s.sure = "Switched from " .. tostring(s.idle) .. " to " .. tostring(v) .. " (Idle Swap)" bump(m, "swap", 5, s.sure) end
     end)
     c(m.AncestryChanged, function() if not m:IsDescendantOf(workspace) then task.defer(unwatch, m) end end)
     s.dead = m:GetAttribute("Idle") == "Dead"
@@ -1308,7 +1308,7 @@ local function passengers()
     if not runs then return t end
     for _, r in ipairs(runs:GetChildren()) do
         for _, w in ipairs(r:GetChildren()) do
-            local P = w:FindFirstChild("Passengers")
+            local P = w:FindFirstChild("乘客")
             if P then for _, m in ipairs(P:GetChildren()) do if m:IsA("Model") and m:FindFirstChildOfClass("Humanoid") then t[#t + 1] = m end end end
         end
     end
@@ -1350,13 +1350,13 @@ H.sus = sus
 -- Out of Body (SoulLeak): the game puts a see-through copy of the passenger loose in the wagon (next to Passengers, not inside it).
 -- It starts on the body, rises and leans out over ~1.5 s, sinks back and vanishes (logged 2026-12-11: missed, then a wrong shot on the neighbour)
 loop(0.25, function()
-    if not S.Detect or run.event ~= "Off" then return end
+    if not S.Detect or run.event ~= "关闭" then return end
     local runs = workspace:FindFirstChild("Runs")
     if not runs then return end
     for _, r in ipairs(runs:GetChildren()) do
         for _, w in ipairs(r:GetChildren()) do
             for _, c in ipairs(w:GetChildren()) do
-                local hd = c:IsA("Model") and c.Name ~= "Passengers" and not MONSTERS[c.Name] and c:FindFirstChild("Head")
+                local hd = c:IsA("Model") and c.Name ~= "乘客" and not MONSTERS[c.Name] and c:FindFirstChild("Head")
                 if hd and hd:IsA("BasePart") and hd.Transparency > 0.05 and hd.Transparency < 1 then
                     local best, bd = nil, 3
                     for m, st in pairs(sus) do
@@ -1420,8 +1420,8 @@ loop(0.2, function()
                             learnFrom(s, negs) for _, n in ipairs(negs) do BL.learn(n) end BL.save()
                             if S.Notify then notify("Learned from the loss", "The passenger that lunged at you was the anomaly", GOLD) end
                         end
-                    elseif name == "Stand" and run.event == "Off" and A("Phase") == "Watching" then s.sure = s.sure or "Stands up when nobody should" bump(m, "aStand", 5, "Stands up when nobody should")
-                    elseif name and not s.dead then bump(m, "a" .. name, (name == "Stand" and run.event == "Off") and 3 or ACT_PTS[name] or 3, "Tell: " .. name) -- everyone stands in events; alone it's a tell. Not on the dead: logged 2026-12-20, every Act on a normal was the death reaction after a shot (idle=Dead)
+                    elseif name == "Stand" and run.event == "关闭" and A("Phase") == "Watching" then s.sure = s.sure or "Stands up when nobody should" bump(m, "aStand", 5, "Stands up when nobody should")
+                    elseif name and not s.dead then bump(m, "a" .. name, (name == "Stand" and run.event == "关闭") and 3 or ACT_PTS[name] or 3, "Tell: " .. name) -- everyone stands in events; alone it's a tell. Not on the dead: logged 2026-12-20, every Act on a normal was the death reaction after a shot (idle=Dead)
                     elseif FROZEN[run.event] and os.clock() - s.t0 > 2 and tr.IsPlaying and tr.Speed > 0 then bump(m, "frz", 3, "Moves while everyone is frozen") end
                 end
             end
@@ -1528,7 +1528,7 @@ loop(1, function()
                 if yh and tonumber(yh:GetAttribute("Year")) == 2028 then s.sure = s.sure or "Wears the wrong year (Wrong Year)" bump(m, "year", 5, s.sure) end
                 if s.attrs.BaseC0 then bump(m, "attrbase", 5, "A prop weld was tampered with (anomaly)") end -- shared AnomalyUtil helper: anomaly-only but generic
             end
-            if faces >= 2 and not s.dead and run.event == "Off" then s.sure = s.sure or "A second face appears" bump(m, "face2", 5, "A second face appears") end
+            if faces >= 2 and not s.dead and run.event == "关闭" then s.sure = s.sure or "A second face appears" bump(m, "face2", 5, "A second face appears") end
             if not s.dead then -- markers the game's own anomaly code builds (AnomalyUtil.face, Live Feed, handwriting)
                 local sf = m:FindFirstChild("ScaryFace", true)
                 if sf then s.sure = s.sure or "Horrific face (The Grin / Wandering Face)" bump(m, "scaryface", 5, s.sure) end
@@ -1655,7 +1655,7 @@ loop(1, function()
         -- universal odd-one-out: a structure only ONE passenger in the wagon has. Tokens the game has shown
         -- on real anomalies and never on a normal get full weight, so one can be decisive by itself; the rest
         -- are simply learned like any other clue. This catches anomalies no rule was ever written for.
-        if #list >= 4 and run.event == "Off" then
+        if #list >= 4 and run.event == "关闭" then
             local tally = {}
             for _, m in ipairs(list) do local s2 = sus[m] if s2 and s2.struct and not s2.dead and s2.settled then for k in pairs(s2.struct) do tally[k] = (tally[k] or 0) + 1 end end end
             for _, m in ipairs(list) do
@@ -1674,7 +1674,7 @@ loop(1, function()
         end
         -- facing: everyone faces the aisle from their own row, so a body pointing against its row is sitting backwards
         -- (Wrong Way Round pivots the whole model 180 deg at Setup).
-        if #list >= 4 and (run.event == "Off") then
+        if #list >= 4 and (run.event == "关闭") then
             local ref
             for _, m in ipairs(list) do local hrp = m:FindFirstChild("HumanoidRootPart") if hrp then local lv = hrp.CFrame.LookVector * Vector3.new(1, 0, 1) if lv.Magnitude > 0.1 then ref = lv.Unit break end end end
             if ref then
@@ -1707,7 +1707,7 @@ loop(1, function()
         end
         -- faces: normal passengers share the stock face decal; a head decal texture nobody else in the wagon has is
         -- the anomaly's own face (Grin, Ear to Ear, Bad Playlist, Night Eyes, Wandering Face...).
-        if #list >= 4 and (run.event == "Off" or run.event == "Doppelganger") then
+        if #list >= 4 and (run.event == "关闭" or run.event == "Doppelganger") then
             local tex, count = {}, {}
             for _, m in ipairs(list) do
                 local hd, set = m:FindFirstChild("Head"), {}
@@ -1787,7 +1787,7 @@ loop(1, function()
                     s.limbProp = nil
                 end
                 if s and s.c0Prop then
-                    if not s.dead and run.event == "Off" then
+                    if not s.dead and run.event == "关闭" then
                         -- template = a value at least two passengers in this car share (not merely unique after rounding)
                         local tally, c0set = {}, {}
                         for _, m2 in ipairs(list) do local s2 = sus[m2] if s2 and s2.c0Prop then for _, k2 in pairs(s2.c0Prop) do tally[k2] = (tally[k2] or 0) + 1 end end end
@@ -1856,7 +1856,7 @@ loop(1, function()
     end
     local KNOWN_CAR = {Windows = true, Seats = true, Lights = true, tekerlek = true, SeatSpots = true, SideDoors = true, LightsPlot = true, DoorLight = true, Gangway = true, Floors = true, BaseSubway = true, LightNeon = true, DoorsForPlayer = true, Numbers = true, Tutunma = true, EndCaps = true, Passengers = true}
     local KNOWN_CAM = {AudioListener = true, Reflections = true, FlashlightFill = true, TunnelLights = true}
-    if run.event == "Off" then for _, rr in ipairs(workspace:FindFirstChild("Runs") and workspace.Runs:GetChildren() or {}) do for _, car in ipairs(rr:GetChildren()) do for _, c in ipairs(car:GetChildren()) do if not KNOWN_CAR[c.Name] then report(c, "wagon") end end end end end
+    if run.event == "关闭" then for _, rr in ipairs(workspace:FindFirstChild("Runs") and workspace.Runs:GetChildren() or {}) do for _, car in ipairs(rr:GetChildren()) do for _, c in ipairs(car:GetChildren()) do if not KNOWN_CAR[c.Name] then report(c, "wagon") end end end end end
     for _, c in ipairs(workspace.CurrentCamera and workspace.CurrentCamera:GetChildren() or {}) do if not KNOWN_CAM[c.Name] and not c:IsA("Highlight") then report(c, "camera") end end
     -- window reflections are client clones in Camera.Reflections, named after their passenger: compare them
     local RF = workspace.CurrentCamera and workspace.CurrentCamera:FindFirstChild("Reflections")
@@ -1891,14 +1891,14 @@ loop(1, function()
             end
         end
         for n, list in pairs(clones) do if not names[n] then for _, c in ipairs(list) do table.insert(run.orphans, c) report(c, "reflection without passenger") end end end -- a face in the glass with nobody in the seat
-        if run.event == "Off" then -- events (birthday balloons etc.) put decorations in the windows too
+        if run.event == "关闭" then -- events (birthday balloons etc.) put decorations in the windows too
             for _, c in ipairs(odd) do
                 local face = c:FindFirstChild("Head", true) or c:FindFirstChildWhichIsA("Decal", true)
                 if face then table.insert(run.orphans, c) report(c, "reflection unknown") end
             end
         end
     end
-    if (run.event == "Off" or run.event == "Flashlight" or run.event == "NightShift") and os.clock() - (run.eventAt or -99) > 3 then for m, s in pairs(sus) do if m.Parent and not s.dead and os.clock() - s.t0 > 3 then BL.check(m, s) end end end
+    if (run.event == "关闭" or run.event == "Flashlight" or run.event == "NightShift") and os.clock() - (run.eventAt or -99) > 3 then for m, s in pairs(sus) do if m.Parent and not s.dead and os.clock() - s.t0 > 3 then BL.check(m, s) end end end
 end)
 
 ----------------------------------------------------------------- scanner (the game's own scan, aimed at the top suspect)
@@ -1917,16 +1917,16 @@ local function nearestInCone()
     end
     return best
 end
-local Scanner = Remotes:WaitForChild("Scanner", 10)
+local Scanner = Remotes:WaitForChild("扫描器", 10)
 if Scanner then
     conn(Scanner.OnClientEvent, function(kind, res, p52)
         if kind ~= "Result" then return end
         local m = (typeof(p52) == "Instance" and p52:IsA("Model") and p52) or (run.scanTarget and os.clock() - (run.scanAt or 0) < 8 and run.scanTarget) or nearestInCone()
         local s = m and sus[m]
         if not s then return end
-        if res == "Detected" then s.confirmed = true s.why = "Scanner: ANOMALY" notify("Scanner", "Anomaly confirmed", RED)
+        if res == "Detected" then s.confirmed = true s.why = "Scanner: ANOMALY" notify("扫描器", "Anomaly confirmed", RED)
         else
-            s.clean, s.sure = true, nil notify("Scanner", "Clean passenger", GREEN)
+            s.clean, s.sure = true, nil notify("扫描器", "Clean passenger", GREEN)
             if S.Learn and not s.learned and not s.monster then s.learned = true learnFrom(nil, {s}) BL.learn(s) BL.save() end -- the game said it's normal: its clues count against the rules that flagged it
         end
         run.gotResult = true
@@ -1980,7 +1980,7 @@ local function scan(m)
     pcall(function() Scanner:FireServer("Out", false) LP:SetAttribute("ScannerOut", false) end)
     run.scanning = false
 endloop(0.5, function()
-    if not (on("AutoScan") and Scanner and watching()) or run.scanning or A("ScannerOut") or A("Reloading") or A("Difficulty") == "Nightmare" then return end
+    if not (on("AutoScan") and Scanner and watching()) or run.scanning or A("ScannerOut") or A("Reloading") or A("难度") == "Nightmare" then return end
     if scansLeft() <= 0 then return end
     local m = topSuspect(1)
     if m and (sus[m].confirmed or sus[m].scanTried) then m = nil end
@@ -1997,9 +1997,9 @@ endloop(0.5, function()
 end)
 
 ----------------------------------------------------------------- shooting (the game's own gun, one shot like a click)
-local SHOOT_MIN = {["Scan confirms"] = 100, ["Strong tell"] = 3, ["Any tell"] = 2}
+local SHOOT_MIN = {["扫描确认"] = 100, ["强异常特征"] = 3, ["任意异常特征"] = 2}
 local function shootMin() -- auto farm: red right away; tells can show up late, so others wait until the clock runs low
-    if not S.Farm then return SHOOT_MIN[S.ShootMode] or 100 end -- the farm keeps its own rules even if you also switch Auto shoot on (it used to fall back to "Scan confirms" and stop guessing)
+    if not S.Farm then return SHOOT_MIN[S.ShootMode] or 100 end -- the farm keeps its own rules even if you also switch Auto shoot on (it used to fall back to "扫描确认" and stop guessing)
     local t = A("TimeLeft", 99)
     if t <= 2 then return 0 end -- out of time: a guess beats losing the life to the clock (soft ratio breaks ties)
     if t <= 6 then return 0.5 end -- weak but real hunch
@@ -2036,7 +2036,7 @@ local function clearShot(m)
     return try(big)
 end
 -- The Runner: the game finds the Chaser anywhere under workspace.Runs (RunFX), not only in a wagon's Passengers, and a Run can start
--- between wagons. Logged 2026-12-11: the hub never saw it, stood still, and got caught 3 s after "Run". Track every Chaser as it's added.
+-- between wagons. Logged 2026-12-11: the hub never saw it, stood still, and got caught 3 s after "运行". Track every Chaser as it's added.
 local CHASERS = setmetatable({}, {__mode = "k"})
 do local runs = workspace:FindFirstChild("Runs") if runs then
     for _, d in ipairs(runs:GetDescendants()) do if d.Name == "Chaser" and d:IsA("Model") then CHASERS[d] = true end end
@@ -2147,7 +2147,7 @@ end)
 conn(LP:GetAttributeChangedSignal("InRun"), function() if inRun() then run.t0 = run.t0 or os.clock() end end)
 if inRun() then run.t0 = os.clock() end
 do local r = Remotes:FindFirstChild("EventFX") if r then conn(r.OnClientEvent, function(e)
-    run.event = tostring(e or "Off")
+    run.event = tostring(e or "关闭")
     run.eventAt = os.clock()
     if NOTICES[run.event] and S.Notify then notify("Event · " .. run.event, NOTICES[run.event], GOLD) end
 end) end end
@@ -2159,7 +2159,7 @@ do local r = Remotes:FindFirstChild("Parasite") if r then
     local function owner(part) local x = typeof(part) == "Instance" and part or nil while x and not sus[x] do x = x.Parent end return x end
     conn(r.OnClientEvent, function(kind, from, to, _, secs)
         if kind == "Hop" then run.parasite = {from = owner(from), to = owner(to), land = os.clock() + (tonumber(secs) or 0.8)}
-        elseif kind == "Die" or kind == "Off" then run.parasite = nil for _, st in pairs(sus) do if st.sure == PARA then st.sure = nil end end end
+        elseif kind == "Die" or kind == "关闭" then run.parasite = nil for _, st in pairs(sus) do if st.sure == PARA then st.sure = nil end end end
     end)
     loop(0.1, function()
         local p = run.parasite
@@ -2172,8 +2172,8 @@ do local r = Remotes:FindFirstChild("Parasite") if r then
     end)
 end end
 do local r = Remotes:FindFirstChild("RunEvent") if r then conn(r.OnClientEvent, function(e) -- Run, Chase, Red... arrive here, not on EventFX
-    e = tostring(e or "Off")
-    if e ~= "Off" then run.event, run.fromRunEvent, run.eventAt = e, true, os.clock() elseif run.fromRunEvent then run.event, run.fromRunEvent = "Off", nil end
+    e = tostring(e or "关闭")
+    if e ~= "关闭" then run.event, run.fromRunEvent, run.eventAt = e, true, os.clock() elseif run.fromRunEvent then run.event, run.fromRunEvent = "关闭", nil end
 end) end end
 -- Krampus stop: the fight takes a Throw where the camera looks, at most every 0.55 s (the game's own KrampusClient).
 -- While the fight is on it also dodges: the owner survived by weaving across the platform by hand, while the
@@ -2252,7 +2252,7 @@ loop(0.1, function()
 end)
 do local r = Remotes:FindFirstChild("Hint") if r then conn(r.OnClientEvent, function(t)
     local n = tostring(t):match("^WAGON (%d+)")
-    if n then run.wagon = tonumber(n) run.lostAt, run.lungeLearned = nil, false run.c0Fired = nil if run.fromRunEvent then run.event, run.fromRunEvent = "Off", nil end end
+    if n then run.wagon = tonumber(n) run.lostAt, run.lungeLearned = nil, false run.c0Fired = nil if run.fromRunEvent then run.event, run.fromRunEvent = "关闭", nil end end
     if tostring(t):find("wrong passenger") then run.lostAt = os.clock() end
     H.farm = H.farm or {hit = 0, miss = 0, best = 0}
     learn.farm = learn.farm or {detected = 0, lucky = 0, miss = 0} -- the pool survives reloads: batches are judged on it
@@ -2411,7 +2411,7 @@ loop(0.4, function()
     local cur, nxt
     for _, rr in ipairs(runs and runs:GetChildren() or {}) do
         for _, w in ipairs(rr:GetChildren()) do
-            if w:FindFirstChild("Passengers") then
+            if w:FindFirstChild("乘客") then
                 if w:GetAttribute("DoorLastOpen") == true then cur = w end
                 if w:GetAttribute("DoorStartOpen") == true then nxt = w end
             end
@@ -2519,11 +2519,11 @@ loop(1, function()
     local en = hud:FindFirstChild("Ending")
     local offer = hud:FindFirstChild("ReviveOffer")
     if en and en.Visible and not (offer and offer.Visible) then
-        local ar = (S.Farm and S.AfterRun == "Off") and "Ride again" or S.AfterRun -- the farm rides again unless you picked otherwise
-        if ar ~= "Off" and not ended then
+        local ar = (S.Farm and S.AfterRun == "关闭") and "再次出发" or S.AfterRun -- the farm rides again unless you picked otherwise
+        if ar ~= "关闭" and not ended then
             ended = true
             task.delay(3, function()
-                if ar == "Ride again" then fire("Restart") elseif ar == "Back to lobby" then fire("ToLobby") end
+                if ar == "再次出发" then fire("Restart") elseif ar == "返回大厅" then fire("ToLobby") end
             end)
         end
     else ended = false end
@@ -2567,7 +2567,7 @@ local function redeem(code)
 end
 local function questText()
     local out = {}
-    for _, k in ipairs({"Daily", "Weekly"}) do
+    for _, k in ipairs({"每日奖励", "Weekly"}) do
         local ok, t = pcall(Http.JSONDecode, Http, A(k, "{}"))
         if ok and type(t) == "table" and type(t.List) == "table" then
             out[#out + 1] = "<b>" .. k .. "</b>"
@@ -2589,7 +2589,7 @@ local function guideText(cat)
     for id in tostring(A("Found", "")):gmatch("[^,]+") do found[id] = true end
     local out = {}
     for _, e in ipairs(INFO) do
-        if not e.IndexHidden and (cat == "All" or e.Category == cat) then
+        if not e.IndexHidden and (cat == "全部" or e.Category == cat) then
             out[#out + 1] = string.format("<b>%s%s</b> · %s\n   %s%s", found[e.Id] and "" or "🔒 ", tostring(e.Name), tostring(e.Category), tostring(e.Clue), RADIO[e.Id] and ("\n   <i>Radio: " .. RADIO[e.Id] .. "</i>") or "")
         end
     end
@@ -2662,81 +2662,81 @@ end)
 
 ----------------------------------------------------------------- menu
 local hop
-local T = UI.tab("Anomaly")
-T:section("Detector")
-T:toggle("Tell detector​​", "Detect", save, "Watches every passenger and flags the ones that give themselves away: tell animations, joints bending too far, body parts changing size, face flashes, moving while frozen.")
-T:toggle("Anomaly ESP​​", "ESP", save, "Red = certain (scanner or the game's own anomaly markers), orange = rules and learned clues agree, yellow = only one of them.")
-T:toggle("Trust markers​​", "Trust", save, "Green = scanner says clean. Grey = no tell seen yet (not proof).")
-T:toggle("Notify on tells​​", "TellNotify", save)
-T:toggle("Adaptive learning​​", "Learn", save, "Every time you clear a wagon the hub studies what the anomaly you shot was doing versus everyone else: after 3 anomalies its learned clues start outranking the fixed rules, and rules that keep firing on normal passengers get muted. Saved between sessions.")
-T:button("Show muted false alarms", function() local t = mutedRules() notify("Muted", #t > 0 and table.concat(t, ", "):sub(1, 200) or "None yet", GOLD) end, "Rules that kept firing on normal passengers; they barely count now.")
-T:button("Reset what it learned", function() learn.np, learn.nn, learn.tok = 0, 0, {} saveLearn() notify("Learning", "Cleared", GOLD) end)
-T:section("Scanner")
-T:toggle("Auto scan suspects​​", "AutoScan", save, "Uses your scans on the top suspect to confirm it. Walks closer if it's out of range.")
-T:toggle("Also scan when nothing is flagged​​", "ScanUnknown", save, "After 3 s with no tell, scans the nearest unchecked passenger. Burns scans faster.")
-T:section("Shoot")
-T:toggle("Auto shoot​​", "AutoShoot", save, "Fires one shot at the anomaly with the game's gun once there's a clear line to it.")
-T:choice("Shoot when", "ShootMode", {"Scan confirms", "Strong tell", "Any tell"}, save, "Scan confirms = safest. A wrong shot costs a life. Auto farm uses its own rules: certain tells at once, the strongest suspect in the last 15 s.")
-T:slider("Wait before shooting (s)", "ShootDelay", 0, 15, 0.5, save, "Seconds after a wagon starts before auto shoot may fire.")
-T:toggle("Hold fire on 'Don't shoot' events​​", "HoldNoShoot", save, "Lets the 'trust them' event end the ride for the trust ending.")
+local T = UI.tab("异常检测")
+T:section("检测器")
+T:toggle("异常特征检测​​", "Detect", save, "持续观察所有乘客，标记暴露异常的特征：异常动作、关节过度弯曲、身体部件尺寸变化、面部闪现，以及静止事件中的异常移动。")
+T:toggle("异常透视​​", "透视", save, "红色＝已确认（扫描器或游戏自带标记）；橙色＝规则与学习线索一致；黄色＝只有其中一种判断支持。")
+T:toggle("可信标记​​", "Trust", save, "绿色＝扫描确认正常；灰色＝暂未发现异常特征（不代表一定正常）。")
+T:toggle("发现异常时通知​​", "TellNotify", save)
+T:toggle("自适应学习​​", "Learn", save, "每通过一节车厢，脚本都会比较被击中的异常乘客与其他乘客的行为。学习 3 个异常后，学习线索开始优先于固定规则；经常误报正常乘客的规则会自动降低权重。学习数据会跨会话保存。")
+T:button("查看已屏蔽的误报规则", function() local t = mutedRules() notify("Muted", #t > 0 and table.concat(t, ", "):sub(1, 200) or "暂无", GOLD) end, "这些规则曾频繁误报正常乘客，现在基本不再参与判断。")
+T:button("重置学习数据", function() learn.np, learn.nn, learn.tok = 0, 0, {} saveLearn() notify("学习系统", "已清空", GOLD) end)
+T:section("扫描器")
+T:toggle("自动扫描可疑乘客​​", "AutoScan", save, "使用扫描次数确认最可疑的乘客；目标超出范围时会自动靠近。")
+T:toggle("没有异常标记时也扫描​​", "ScanUnknown", save, "连续 3 秒没有发现异常特征后，扫描最近的未检查乘客。会更快消耗扫描次数。")
+T:section("射击")
+T:toggle("自动射击​​", "AutoShoot", save, "确认射击路线畅通后，使用游戏内武器向异常乘客开火一次。")
+T:choice("射击条件", "ShootMode", {"扫描确认", "强异常特征", "任意异常特征"}, save, "扫描确认最安全。误击会损失生命。自动刷关使用独立规则：出现确定特征立即射击，否则选择最近 15 秒内最可疑的目标。")
+T:slider("射击前等待（秒）", "ShootDelay", 0, 15, 0.5, save, "每节车厢开始后，自动射击等待的秒数。")
+T:toggle("在“不要射击”事件中停火​​", "HoldNoShoot", save, "允许“相信乘客”事件正常结束，以取得信任结局。")
 
-T = UI.tab("Run")
-T:section("Auto farm")
-T:toggle("Auto farm​​", "Farm", save, "Plays the whole game by itself: queues a solo run, scans, shoots, walks to the next wagon, picks cards, brakes, readies at stations, skips cutscenes and rides again. Every wagon it clears trains the detector. Never spends Robux.")
-T:section("Live")
+T = UI.tab("运行")
+T:section("自动刷关")
+T:toggle("自动刷关​​", "Farm", save, "自动完成整局流程：单人排队、扫描、射击、前往下一节车厢、选择卡牌、刹车、车站准备、跳过过场并再次出发。每通过一节车厢都会训练检测器，不会消费 Robux。")
+T:section("实时状态")
 local status = T:label("…")
-T:section("Moving")
-T:toggle("Auto next wagon​​", "NextWagon", save, "Walks into the next wagon as soon as its door opens.")
-T:toggle("Auto brake​​", "AutoBrake", save, "Pulls the emergency brake back up for you.")
-T:toggle("Auto scavenge​​", "AutoScavenge", save, "Walks to hidden seat coins and grabs them.")
-T:toggle("Patrol the aisle\u{200B}\u{200B}", "Patrol", save, "Walks past the passengers early in each wagon so up-close tells (near sounds, heads that follow you) can show. Turn it off to compare runs without it.")
-T:toggle("Auto Krampus\u{200B}\u{200B}", "Krampus", save, "At the Krampus stop it keeps throwing at him while the game says the fight is on, and votes at the stop so an unattended run never stalls.")
-T:choice("Krampus vote", "KrampusVote", {"Continue", "Escape"}, save, "What the farm votes at the Krampus stop.")
-T:section("Items")
-T:toggle("Auto radio​​", "AutoRadio", save, "Uses a conductor radio when no tell has shown after 5 s. The Guide tab lists every radio line.")
-T:toggle("Auto lucky coin​​", "AutoCoin", save, "Flips a lucky coin when no tell has shown after 5 s.")
-T:toggle("Auto buy lucky coin​​", "BuyCoin", save, "Endless stations: walks to the Lucky Coin pad and buys one per stop with coins (never Robux).")
-T:slider("Keep at least (coins)", "CoinKeep", 0, 5000, 50, save, "Never buys if it would leave you with fewer coins than this.")
-T:section("The Ambush")
-T:toggle("Auto Ambush fight (QTE)​​", "AutoQTE", save, "When the Ambush reaches you, presses the key the fight shows (F / G / R) with a human delay.")
-T:section("Between wagons")
-T:toggle("Auto card pick​​", "AutoCards", save, "Picks the best card (Keen Eye, Loud Tell, Extra Time, Bounty…), skips curses. Never rerolls (that's Robux).")
-T:toggle("Auto ready at stations​​", "AutoReady", save)
-T:toggle("Auto skip cutscenes​​", "AutoSkip", save)
-T:choice("After the run", "AfterRun", {"Off", "Ride again", "Back to lobby"}, save, "Waits out revive offers, never buys one.")
+T:section("移动控制")
+T:toggle("自动前往下一节车厢​​", "NextWagon", save, "车门打开后自动进入下一节车厢。")
+T:toggle("自动拉起刹车​​", "AutoBrake", save, "自动重新拉起紧急刹车。")
+T:toggle("自动搜集​​", "AutoScavenge", save, "自动前往座位附近搜集隐藏硬币。")
+T:toggle("Patrol the aisle\u{200B}\u{200B}", "Patrol", save, "每节车厢开始时走过乘客附近，触发近距离特征（近处声音、跟随玩家转头等）。关闭后可对比不同运行结果。")
+T:toggle("Auto Krampus\u{200B}\u{200B}", "Krampus", save, "到达 Krampus 站点后，在游戏判定战斗开始时持续投掷，并自动投票，避免无人操作时卡住。")
+T:choice("Krampus 站点投票", "KrampusVote", {"继续", "逃离"}, save, "自动刷关在 Krampus 站点选择的投票选项。")
+T:section("道具")
+T:toggle("自动使用列车长广播​​", "AutoRadio", save, "连续 5 秒没有发现异常特征时自动使用列车长广播。所有广播内容可在“图鉴”页查看。")
+T:toggle("自动使用幸运硬币​​", "AutoCoin", save, "连续 5 秒没有发现异常特征时自动抛掷幸运硬币。")
+T:toggle("自动购买幸运硬币​​", "BuyCoin", save, "无尽模式车站：自动前往幸运硬币购买点，每站使用游戏金币购买一枚，不会消费 Robux。")
+T:slider("至少保留金币数量", "CoinKeep", 0, 5000, 50, save, "购买后金币低于此数值时不会购买。")
+T:section("伏击事件")
+T:toggle("自动完成伏击按键​​", "AutoQTE", save, "伏击者接近时，按照战斗提示自动按键（F / G / R），并加入模拟人工操作的延迟。")
+T:section("车厢间操作")
+T:toggle("自动选择卡牌​​", "AutoCards", save, "自动选择优先级较高的卡牌（敏锐目光、明显特征、额外时间、悬赏等），跳过诅咒卡。不进行重抽（重抽需要 Robux）。")
+T:toggle("车站自动准备​​", "AutoReady", save)
+T:toggle("自动跳过过场动画​​", "AutoSkip", save)
+T:choice("本局结束后", "AfterRun", {"关闭", "再次出发", "返回大厅"}, save, "等待复活购买提示结束，不会购买复活。")
 
-T = UI.tab("Lobby")
-T:section("Queue")
-T:toggle("Auto queue​​", "AutoQueue", save, "Makes a solo party on a pad and starts the run (lobby only).")
-T:choice("Difficulty", "QueueDiff", {"Easy", "Normal", "Hard", "Endless"}, save, "Hard unlocks after a Normal win.")
-T:section("Rewards")
-T:toggle("Auto daily reward​​", "AutoDaily", save, "Claims the daily streak in the lobby.")
-T:button("Claim daily reward", function() fire("CoinShop", "DailyClaim") notify("Daily", "Claim sent") end)
-T:button("Claim group reward", function() task.spawn(claimGroup) end, "Needs you in the group and the game favourited.")
-T:button("Redeem known codes", function() task.spawn(function() for _, c in ipairs({"UPDATE1"}) do redeem(c) task.wait(1) end end) end, "UPDATE1 (300 coins + 2 scanners) as of Dec 2026.")
-T:input("Redeem a code", "Code + Enter", function(t, enter) if enter and #t > 1 then task.spawn(redeem, t) end end)
-T:section("Quests")
+T = UI.tab("大厅")
+T:section("排队")
+T:toggle("自动排队​​", "AutoQueue", save, "仅在大厅使用：自动创建单人队伍并开始游戏。")
+T:choice("难度", "QueueDiff", {"简单", "普通", "困难", "无尽"}, save, "普通难度获胜后解锁困难难度。")
+T:section("奖励")
+T:toggle("自动领取每日奖励​​", "AutoDaily", save, "在大厅自动领取每日连续登录奖励。")
+T:button("领取每日奖励", function() fire("CoinShop", "DailyClaim") notify("每日奖励", "已发送领取请求") end)
+T:button("领取群组奖励", function() task.spawn(claimGroup) end, "需要加入游戏群组并收藏游戏。")
+T:button("兑换已知代码", function() task.spawn(function() for _, c in ipairs({"UPDATE1"}) do redeem(c) task.wait(1) end end) end, "截至 2026 年 12 月：UPDATE1（300 金币 + 2 个扫描器）。")
+T:input("兑换代码", "输入代码并按回车", function(t, enter) if enter and #t > 1 then task.spawn(redeem, t) end end)
+T:section("任务")
 local quests = T:label(questText())
 
-T = UI.tab("Guide")
-T:section("Anomalies")
-local guideCat = {v = "All"}
-local cats = {"All"} do local seenC = {} for _, e in ipairs(INFO) do if e.Category and not seenC[e.Category] then seenC[e.Category] = true cats[#cats + 1] = e.Category end end end
-S.GuideCat = "All"
+T = UI.tab("图鉴")
+T:section("异常图鉴")
+local guideCat = {v = "全部"}
+local cats = {"全部"} do local seenC = {} for _, e in ipairs(INFO) do if e.Category and not seenC[e.Category] then seenC[e.Category] = true cats[#cats + 1] = e.Category end end end
+S.GuideCat = "全部"
 local guide
-T:choice("Category", "GuideCat", cats, function() guideCat.v = S.GuideCat if guide then guide(guideText(guideCat.v)) end end, "🔒 = not found yet. Lines in italics are what the conductor radio says.")
-guide = T:label(guideText("All"))
+T:choice("分类", "GuideCat", cats, function() guideCat.v = S.GuideCat if guide then guide(guideText(guideCat.v)) end end, "🔒＝尚未发现。斜体内容为列车长广播台词。")
+guide = T:label(guideText("全部"))
 
-T = UI.tab("ESP")
-T:section("Passengers")
-T:toggle("All passengers​​", "PassESP", save, "Outline + idle name on every passenger (anomaly colours win).")
-T:section("Players")
-T:toggle("Teammates​​", "PlayerESP", save, "Gold outline + name, shows who is down.")
-T:section("World")
-T:toggle("Fullbright​​", "Fullbright", save, "Helps with Blackout and dark wagons.")
+T = UI.tab("透视")
+T:section("乘客")
+T:toggle("显示所有乘客​​", "PassESP", save, "为所有乘客显示轮廓和当前行为名称；异常标记颜色优先显示。")
+T:section("玩家")
+T:toggle("队友​​", "PlayerESP", save, "金色轮廓与名称，并标记倒地玩家。")
+T:section("环境")
+T:toggle("全亮模式​​", "Fullbright", save, "提高亮度，方便应对停电事件和黑暗车厢。")
 
-T = UI.tab("Extras")
-T:section("General")
+T = UI.tab("其他功能")
+T:section("常规")
 -- Stizzyyy auto reconnect v1
 do
 (function(ctx)
@@ -2745,7 +2745,7 @@ do
     local GS = game:GetService("GuiService")
     local TP = game:GetService("TeleportService")
     local HS = game:GetService("HttpService")
-    local player = game:GetService("Players").LocalPlayer
+    local player = game:GetService("玩家").LocalPlayer
     local R = {alive=true,enabled=true,attempts=0,pending=false,links={},nextAt=0,placeId=game.PlaceId}
     local clock = ctx.clock or os.clock
     local cfg = "StizzyyyAutoReconnect.json"
@@ -2843,16 +2843,16 @@ do
         task.spawn(function() while R.alive do pcall(R.tick) task.wait(1) end end)
     end
     return R
-end)({gui=Gui,addToggle=function(enabled,changed) S.X_AutoReconnect=enabled T:toggle("Auto reconnect\u{200B}\u{200B}","X_AutoReconnect",function() changed(S.X_AutoReconnect) end,"Retries five times after a connection loss or timeout, with increasing delays. May return to the lobby. Needs Roblox and the executor to stay running. Use Reload after teleports to restart the hub.") end})
+end)({gui=Gui,addToggle=function(enabled,changed) S.X_AutoReconnect=enabled T:toggle("Auto reconnect\u{200B}\u{200B}","X_AutoReconnect",function() changed(S.X_AutoReconnect) end,"连接断开或超时后最多重试 5 次，间隔逐渐增加。可能返回大厅。需要 Roblox 和执行器保持运行；传送后请使用 Reload 重新启动菜单。") end})
 end
 
-T:toggle("Live panel​​", "Panel", save, "Small draggable panel: wagon, lives, time, suspect, scans, coins, quests.")
+T:toggle("实时信息面板​​", "Panel", save, "可拖动的小面板，显示车厢、生命、时间、可疑目标、扫描次数、金币和任务。")
 -- Research logger (off by default): records what passengers do to a local folder so missed tells can be found later.
 -- Nothing is attached until you switch it on; sessions finalize at 128 MB and continue in a new folder; it resumes after teleports.
 local attachLogger = function(ctx)
     local H, UI = ctx.H, ctx.UI
     local Http = game:GetService("HttpService")
-    local Players = game:GetService("Players")
+    local Players = game:GetService("玩家")
     local LP = Players.LocalPlayer
     local L = {alive = true, active = false, links = {}, models = {}, aliases = setmetatable({}, {__mode="k"}), objects = setmetatable({}, {__mode="k"}),
         nextAlias = 0, private = {}, buffer = {}, buffered = 0, dropped = 0, errors = 0,
@@ -2923,7 +2923,7 @@ local attachLogger = function(ctx)
     local function emit(kind, payload, force, retried)
         if not L.alive or not L.folder or (not force and (not L.active or H.paused)) then return end
         local ok,line = pcall(Http.JSONEncode, Http, {v=1,t=math.round((os.clock()-L.started)*1000)/1000,
-            kind=kind,wagon=ctx.run.wagon,event=text(ctx.run.event or "Off"),data=clean(payload)})
+            kind=kind,wagon=ctx.run.wagon,event=text(ctx.run.event or "关闭"),data=clean(payload)})
         if not ok then L.dropped += 1 return end
         line ..= "\n"
         if L.buffered + #line > 512 * 1024 and L.flush then L.flush() end
@@ -3337,7 +3337,7 @@ local function doing()
     if on("NextWagon") then b[#b + 1] = "walk" end
     if on("AutoCards") then b[#b + 1] = "cards" end
     if on("AutoQueue") then b[#b + 1] = "queue " .. S.QueueDiff end
-    if S.AfterRun ~= "Off" then b[#b + 1] = S.AfterRun:lower() end
+    if S.AfterRun ~= "关闭" then b[#b + 1] = S.AfterRun:lower() end
     return #b > 0 and table.concat(b, ", ") or "watching only"
 end
 local tick = 0
@@ -3350,20 +3350,20 @@ task.spawn(function()
                 local m = topSuspect(1)
                 local secs = run.t0 and math.floor(os.clock() - run.t0) or 0
                 lines = {
-                    string.format("<b>%s</b> · wagon %s · %s", tostring(A("Difficulty", "?")), run.wagon > 0 and run.wagon or "—", tostring(A("Phase", "—"))),
+                    string.format("<b>%s</b> · wagon %s · %s", tostring(A("难度", "?")), run.wagon > 0 and run.wagon or "—", tostring(A("Phase", "—"))),
                     string.format("Lives %d/%d · time left %ds%s", A("Lives", 0), A("MaxLives", 0), A("TimeLeft", 0), A("Down") and " · <b>DOWN</b>" or ""),
-                    "Event: " .. (run.event ~= "Off" and run.event or "none"),
+                    "Event: " .. (run.event ~= "关闭" and run.event or "none"),
                     "Suspect: " .. (m and (sus[m].confirmed and "<b>confirmed</b>" or whyOf(sus[m])) or "nothing yet"),
                     string.format("Learned from %d anomalies%s · %d normals · %d muted", learn.np, learnConf() > 0 and "" or " (needs 3)", BL.normals(), #mutedRules()),
                     string.format("Scans %d · radios %d · lucky %d", scansLeft() >= 99 and 99 or scansLeft(), A("RunRadios", 0), A("RunLucky", 0)),
                     string.format("Coins %d (+%d) · run %d:%02d", A("Coins", 0), A("Coins", 0) - run.coins0, secs // 60, secs % 60),
-                    string.format("Daily %s · weekly %s", questCount("Daily"), questCount("Weekly")),
+                    string.format("Daily %s · weekly %s", questCount("每日奖励"), questCount("Weekly")),
                 }
             else
                 lines = {
                     "<b>Lobby</b>" .. (A("PartyPad") and " · on a pad" or ""),
                     string.format("Coins %d (+%d)", A("Coins", 0), A("Coins", 0) - run.coins0),
-                    string.format("Daily %s · weekly %s", questCount("Daily"), questCount("Weekly")),
+                    string.format("Daily %s · weekly %s", questCount("每日奖励"), questCount("Weekly")),
                     "Anomalies found: " .. select(2, tostring(A("Found", "")):gsub("[^,]+", "")),
                 }
             end
@@ -3448,7 +3448,7 @@ do
                         mo.lastNeck = e
                     end
                 end
-                if m:GetAttribute("Idle") == "LegsCrossed" and run.event == "Off" and not ((m:GetAttribute("GestureUntil") or 0) > workspace.DistributedGameTime) then
+                if m:GetAttribute("Idle") == "LegsCrossed" and run.event == "关闭" and not ((m:GetAttribute("GestureUntil") or 0) > workspace.DistributedGameTime) then
                     -- hip angles vs the first pose: only a hint now (it flagged normal passengers as certain twice)
                     s.legHits = legMove > 25 and (s.legHits or 0) + 1 or 0
                     if s.legHits >= 3 then bump(m, "legpose", 3, "Legs change pose") end
@@ -3493,7 +3493,7 @@ do
                     local face = math.deg(math.acos(math.clamp(h.CFrame.LookVector:Dot((cam.CFrame.Position - h.Position).Unit), -1, 1)))
                     if moved and face < 25 then s.nsFollow = (s.nsFollow or 0) + 1 elseif moved then s.nsFollow = math.max(0, (s.nsFollow or 0) - 1) end
                     if (s.nsFollow or 0) >= 4 then s.sure = s.sure or "Head follows you as you walk (Light Sleeper)" bump(m, "nsfollow", 5, s.sure) end
-                elseif run.event == "Off" then
+                elseif run.event == "关闭" then
                     -- Copycat (Mirror module): every 0.05 s it lerps the Neck C0 so the head faces the nearest player's
                     -- ROOT, with the nod taken from that player's Pitch attribute. So the head stays locked on you AND
                     -- keeps correcting as the direction from it to you changes. A scripted idle glance does neither.
@@ -3536,7 +3536,7 @@ do
         end
         -- patrol early on: near sounds (the Murmur is only audible up close) and passengers that only react when you pass
         local early = (A("TimeLeft") or 0) > 12 and os.clock() - run.watchAt < 22
-        if S.Farm and S.Patrol and lo and early and not topSuspect(15) and (run.event == "Off" or run.event == "NightShift") then
+        if S.Farm and S.Patrol and lo and early and not topSuspect(15) and (run.event == "关闭" or run.event == "NightShift") then
             local goal = leg == 1 and lo or hi
             if math.abs(r.Position.X - goal) < 3 then leg = -leg goal = leg == 1 and lo or hi end
             moveTo(Vector3.new(goal, 0, A("LaneZ", r.Position.Z)))
