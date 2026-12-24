@@ -701,9 +701,7 @@ local function toastCard(title, text, col)
     return lbl, close, st
 end
 local function notify(title, text, col)
-    if not S.Notify then return end
-    local _, close = toastCard(title, text, col)
-    task.delay(5, close)
+    -- Screen-centre toast cards disabled: they obstruct the camera view.
 end
 
 ----------------------------------------------------------------- trackers / panels the hub adds itself
@@ -2034,35 +2032,84 @@ local function clearShot(m)
         local db = workspace:FindFirstChild("DecoupleBlock", true)
         if db then rp.FilterDescendantsInstances = {LP.Character, db} end
     end
-    local function try(p)
-        if not p then return end
-        local vp, onScreen = cam:WorldToViewportPoint(p.Position)
+    local function tryPoint(point)
+        if not point then return end
+        local vp, onScreen = cam:WorldToViewportPoint(point)
         if not onScreen or vp.Z <= 0 then return end
         local o = cam.CFrame.Position
-        if S.AutoAim then
-            local delta = p.Position - o
-            if delta.Magnitude < 0.01 then return end
-            local desired = CFrame.lookAt(o, p.Position)
-            cam.CFrame = cam.CFrame:Lerp(desired, 0.22)
-            if cam.CFrame.LookVector:Dot(delta.Unit) < 0.997 then return end
-        end
-        local hit = workspace:Raycast(o, (p.Position - o).Unit * ((p.Position - o).Magnitude + 2), rp)
-        if hit and hit.Instance:IsDescendantOf(m) then return o, (p.Position - o).Unit end
+        local delta = point - o
+        if delta.Magnitude < 0.01 then return end
+        local hit = workspace:Raycast(o, delta.Unit * (delta.Magnitude + 2), rp)
+        if hit and hit.Instance:IsDescendantOf(m) then return o, delta.Unit end
     end
-    for _, n in ipairs({"HumanoidRootPart", "UpperTorso", "Head"}) do -- biggest first: a moving target (the Decoupled half) is much easier to hit in the torso than the head
-        local o, d = try(m:FindFirstChild(n))
-        if o then return o, d end
-    end
-    -- the Loose End half is not a normal rig: if the named parts are missing, aim at its biggest part instead of giving up
-    local big, size
+    local candidates = {}
     for _, p in ipairs(m:GetDescendants()) do
         if p:IsA("BasePart") and p:FindFirstAncestorOfClass("Model") == m then
-            local sz = p.Size.Magnitude
-            if not size or sz > size then big, size = p, sz end
+            candidates[#candidates + 1] = p.Position
+            local half = p.Size * 0.42
+            for _, x in ipairs({-1, 1}) do
+                for _, y in ipairs({-1, 1}) do
+                    for _, z in ipairs({-1, 1}) do
+                        candidates[#candidates + 1] = p.CFrame:PointToWorldSpace(Vector3.new(half.X*x, half.Y*y, half.Z*z))
+                    end
+                end
+            end
         end
     end
-    return try(big)
+    local best, bestScore
+    local vpSize = cam.ViewportSize
+    for _, point in ipairs(candidates) do
+        local vp, visible = cam:WorldToViewportPoint(point)
+        if visible and vp.Z > 0 and vp.X >= 0 and vp.Y >= 0 and vp.X <= vpSize.X and vp.Y <= vpSize.Y then
+            local score = (Vector2.new(vp.X, vp.Y) - vpSize/2).Magnitude
+            if not bestScore or score < bestScore then best, bestScore = point, score end
+        end
+    end
+    return tryPoint(best)
 end
+-- Independent camera aim: checks visible points across each suspect's body, including corners.
+-- This works even when only part of the body enters the screen; it never moves the player's character.
+local function bestVisibleAimPoint(m, cam)
+    if not (m and m.Parent and cam) then return end
+    local centre = cam.ViewportSize / 2
+    local bestPoint, bestScore
+    for _, part in ipairs(m:GetDescendants()) do
+        if part:IsA("BasePart") and part:FindFirstAncestorOfClass("Model") == m then
+            local h = part.Size * 0.42
+            local pts = {part.Position}
+            for _, x in ipairs({-1,1}) do for _, y in ipairs({-1,1}) do for _, z in ipairs({-1,1}) do
+                pts[#pts+1] = part.CFrame:PointToWorldSpace(Vector3.new(h.X*x,h.Y*y,h.Z*z))
+            end end end
+            for _, point in ipairs(pts) do
+                local v, ok = cam:WorldToViewportPoint(point)
+                if ok and v.Z > 0 and v.X >= 0 and v.Y >= 0 and v.X <= cam.ViewportSize.X and v.Y <= cam.ViewportSize.Y then
+                    local score = (Vector2.new(v.X,v.Y)-centre).Magnitude
+                    if not bestScore or score < bestScore then bestPoint,bestScore=point,score end
+                end
+            end
+        end
+    end
+    return bestPoint
+end
+loop(0.03, function()
+    if not on("AutoAim") or not watching() or A("Reloading") or A("BrakeCam") or A("FightCam") then return end
+    local cam = workspace.CurrentCamera
+    if not cam then return end
+    local target = topSuspect(1)
+    if not target then
+        for m, st in pairs(sus) do
+            if m.Parent and not st.dead and not st.clean and (st.sure or st.confirmed or st.monster) then target = m break end
+        end
+    end
+    local point = target and bestVisibleAimPoint(target, cam)
+    if not point then return end
+    local origin = cam.CFrame.Position
+    local delta = point - origin
+    if delta.Magnitude < 0.01 then return end
+    local desired = CFrame.lookAt(origin, point)
+    cam.CFrame = cam.CFrame:Lerp(desired, 0.18)
+end)
+
 -- The Runner: the game finds the Chaser anywhere under workspace.Runs (RunFX), not only in a wagon's Passengers, and a Run can start
 -- between wagons. Logged 2026-12-11: the hub never saw it, stood still, and got caught 3 s after "Run". Track every Chaser as it's added.
 local CHASERS = setmetatable({}, {__mode = "k"})
@@ -2131,12 +2178,8 @@ loop(0.15, function()
         end
     end
     if not o then
-        local p = head(m)
-        local r = root()
-        if p and r and sus[m] and sus[m].monster then -- the Runner: make distance, never walk into it
-            local away = (r.Position - p.Position) * Vector3.new(1, 0, 1)
-            if away.Magnitude > 0.1 then moveTo(r.Position + away.Unit * 14) end
-        elseif p and r then moveTo(Vector3.new(p.Position.X, 0, A("LaneZ", r.Position.Z))) end -- walk the aisle level with it (seat screens block the view from the door)
+        -- Never auto-walk toward a suspect just to obtain a shot. Aim/shoot only from the current position.
+        moveTo(nil)
         return
     end
     if run.parasite and not (sus[m] and sus[m].sure == PARA_TXT) then return end -- the Hitchhiker jumped (or is mid-flight) since this target was picked
@@ -2633,20 +2676,15 @@ local function espFor(m)
     if e then return e end
     e = {}
     e.hl = inst("Highlight", {DepthMode = Enum.HighlightDepthMode.AlwaysOnTop, Adornee = m}, espRoot)
-    e.bb = inst("BillboardGui", {Size = UDim2.fromOffset(200, 20), StudsOffset = Vector3.new(0, 2.4, 0), AlwaysOnTop = true, Adornee = head(m)}, espRoot)
-    e.tx = inst("TextLabel", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, TextColor3 = WHITE, TextStrokeTransparency = 0.35,
-        FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold), TextSize = 13}, e.bb)
     esp[m] = e
     return e
 end
-local function dropEsp(m) local e = esp[m] if not e then return end pcall(e.hl.Destroy, e.hl) pcall(e.bb.Destroy, e.bb) esp[m] = nil end
+local function dropEsp(m) local e = esp[m] if not e then return end pcall(e.hl.Destroy, e.hl) esp[m] = nil end
 local function show(m, col, txt, fill)
     local e = espFor(m)
-    e.hl.Adornee, e.bb.Adornee = m, head(m)
+    e.hl.Adornee = m
     e.hl.FillColor, e.hl.OutlineColor = col, col
     e.hl.FillTransparency = fill or 0.7
-    txt = txt:gsub("ANOMALY", "伪人"):gsub("scanner", "扫描器"):gsub("Trusted", "正常"):gsub("scan clean", "扫描正常"):gsub("No tell seen yet", "暂未发现异常线索"):gsub("Top", "重点目标"):gsub("Suspect", "疑似"):gsub("Learned", "学习线索"):gsub("Runner", "奔跑者"):gsub("Ceiling Crawler", "天花板爬行者"):gsub("Something in the window", "窗户中出现异常"):gsub("DOWN", "倒地")
-    e.tx.Text, e.tx.TextColor3 = txt, col
 end
 loop(0.25, function()
     local seen = {}
