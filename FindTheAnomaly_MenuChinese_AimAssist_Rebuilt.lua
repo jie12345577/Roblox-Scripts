@@ -3676,7 +3676,7 @@ do
         end
         -- patrol early on: near sounds (the Murmur is only audible up close) and passengers that only react when you pass
         local early = (A("TimeLeft") or 0) > 12 and os.clock() - run.watchAt < 22
-        if S.Farm and S.Patrol and lo and early and not topSuspect(15) and (run.event == "Off" or run.event == "NightShift") then
+        if S.Farm and S.Patrol and not on("NextWagon") and lo and early and not topSuspect(15) and (run.event == "Off" or run.event == "NightShift") then
             local goal = leg == 1 and lo or hi
             if math.abs(r.Position.X - goal) < 3 then leg = -leg goal = leg == 1 and lo or hi end
             moveTo(Vector3.new(goal, 0, A("LaneZ", r.Position.Z)), 1)
