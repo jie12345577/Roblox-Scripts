@@ -2220,7 +2220,7 @@ loop(0.15, function()
     local min = run.event == "Empty" and 100 or shootMin()
     -- In the normal part of a wagon, ordinary passengers must be scanner-confirmed.
     -- Countdown thresholds are only opened by the original auto-farm rule.
-    local confirmedOnly = min >= 100
+    local confirmedOnly = (not S.Farm) or min >= 100
     local m, bestRank, bestSoft
     for x, st in pairs(sus) do
         if x.Parent and not st.dead and not st.clean and (not confirmedOnly or st.confirmed) then
