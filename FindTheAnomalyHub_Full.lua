@@ -128,7 +128,7 @@ G.HFTA = H
 print("[Find The Anomaly Hub] by Stizzyyy · always free & keyless · rscripts.net/@Stizzyyy | Release stz-1b1cd0b40b07ca63 | Author stz-auth-v1")
 function H.Unload() H.alive = false for _, c in ipairs(H.conns) do pcall(c.Disconnect, c) end for _, i in ipairs(H.insts) do pcall(i.Destroy, i) end end -- replaced once fully loaded
 
-local Players = game:GetService("玩家")
+local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local TS = game:GetService("TweenService")
 local Http = game:GetService("HttpService")
@@ -410,11 +410,11 @@ do
 local Acc = inst("Frame", {Position = UDim2.new(0, 16, 1, -62), Size = UDim2.fromOffset(150, 48), BackgroundTransparency = 1}, Win)
 WS.parts[#WS.parts + 1] = Acc
 local av = inst("ImageLabel", {BackgroundColor3 = WHITE, BackgroundTransparency = 0.92, Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(0, 5),
-    Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(game:GetService("玩家").LocalPlayer.UserId) .. "&w=48&h=48"}, Acc)
+    Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(game:GetService("Players").LocalPlayer.UserId) .. "&w=48&h=48"}, Acc)
 corner(av, "pill") rim(av, 0.35)
-th(inst("TextLabel", {Text = game:GetService("玩家").LocalPlayer.DisplayName, FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
+th(inst("TextLabel", {Text = game:GetService("Players").LocalPlayer.DisplayName, FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
     Position = UDim2.fromOffset(48, 7), Size = UDim2.new(1, -50, 0, 18), TextXAlignment = Enum.TextXAlignment.Left}, Acc), "TextColor3", "text")
-th(inst("TextLabel", {Text = "@" .. game:GetService("玩家").LocalPlayer.Name, FontFace = face(), TextSize = 10, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
+th(inst("TextLabel", {Text = "@" .. game:GetService("Players").LocalPlayer.Name, FontFace = face(), TextSize = 10, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
     Position = UDim2.fromOffset(48, 25), Size = UDim2.new(1, -50, 0, 14), TextXAlignment = Enum.TextXAlignment.Left}, Acc), "TextColor3", "muted")
 end
 local Pages = inst("Frame", {Position = UDim2.fromOffset(184, 80), Size = UDim2.new(1, -198, 1, -94), BackgroundTransparency = 1}, Win)
@@ -736,7 +736,7 @@ local function applyTheme()
 end
 H.applyTheme = applyTheme
 task.defer(function()
-    local T = UI.tab("Theme", 999)
+    local T = UI.tab("主题", 999)
     T:section("预设")
     local names = {} for _, p in ipairs(PRESETS) do names[#names + 1] = p.name end
     local repaintPickers = {}
@@ -2745,7 +2745,7 @@ do
     local GS = game:GetService("GuiService")
     local TP = game:GetService("TeleportService")
     local HS = game:GetService("HttpService")
-    local player = game:GetService("玩家").LocalPlayer
+    local player = game:GetService("Players").LocalPlayer
     local R = {alive=true,enabled=true,attempts=0,pending=false,links={},nextAt=0,placeId=game.PlaceId}
     local clock = ctx.clock or os.clock
     local cfg = "StizzyyyAutoReconnect.json"
@@ -2852,7 +2852,7 @@ T:toggle("实时信息面板​​", "Panel", save, "可拖动的小面板，显
 local attachLogger = function(ctx)
     local H, UI = ctx.H, ctx.UI
     local Http = game:GetService("HttpService")
-    local Players = game:GetService("玩家")
+    local Players = game:GetService("Players")
     local LP = Players.LocalPlayer
     local L = {alive = true, active = false, links = {}, models = {}, aliases = setmetatable({}, {__mode="k"}), objects = setmetatable({}, {__mode="k"}),
         nextAlias = 0, private = {}, buffer = {}, buffered = 0, dropped = 0, errors = 0,
