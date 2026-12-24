@@ -178,9 +178,22 @@ local S = {
     Panel = true, Notify = true, AntiAFK = true, ReloadTP = true, No3D = false,
 }
 local CFG = "FindTheAnomalyHub.json"
-pcall(function() local t = Http:JSONDecode(readfile(CFG)) for k, v in pairs(t) do if S[k] ~= nil and type(v) == type(S[k]) then S[k] = v end end end)
+-- Keep a session copy as a fallback if the executor's file API is unavailable.
+local ENV = (type(getgenv) == "function" and getgenv()) or _G
+local function mergeSettings(t)
+    if type(t) ~= "table" then return end
+    for k, v in pairs(t) do
+        if S[k] ~= nil and type(v) == type(S[k]) then S[k] = v end
+    end
+end
+pcall(function() mergeSettings(Http:JSONDecode(readfile(CFG))) end)
+pcall(function() mergeSettings(ENV.__FTA_SETTINGS) end)
 H.S = S
-local function save() pcall(function() writefile(CFG, Http:JSONEncode(S)) end) end
+local function save()
+    pcall(function() ENV.__FTA_SETTINGS = Http:JSONDecode(Http:JSONEncode(S)) end)
+    local ok = pcall(function() writefile(CFG, Http:JSONEncode(S)) end)
+    if not ok then warn("[FTA] Settings could not be written to file; session backup is active.") end
+end
 
 ----------------------------------------------------------------- UI library (glass) · themes are shared by every Stizzyyy hub
 -- dark glassmorphism window + soft glass cards + liquid glass pills
@@ -2095,7 +2108,7 @@ loop(0.03, function()
     if not on("AutoAim") or not watching() or A("Reloading") or A("BrakeCam") or A("FightCam") then return end
     local cam = workspace.CurrentCamera
     if not cam then return end
-    local target = topSuspect(1)
+    local target = run.shootTarget or topSuspect(1)
     if not target then
         for m, st in pairs(sus) do
             if m.Parent and not st.dead and not st.clean and (st.sure or st.confirmed or st.monster) then target = m break end
@@ -2103,11 +2116,12 @@ loop(0.03, function()
     end
     local point = target and bestVisibleAimPoint(target, cam)
     if not point then return end
+    run.aimPoint, run.aimTarget = point, target
     local origin = cam.CFrame.Position
     local delta = point - origin
     if delta.Magnitude < 0.01 then return end
     local desired = CFrame.lookAt(origin, point)
-    cam.CFrame = cam.CFrame:Lerp(desired, 0.18)
+    cam.CFrame = cam.CFrame:Lerp(desired, 0.32)
 end)
 
 -- The Runner: the game finds the Chaser anywhere under workspace.Runs (RunFX), not only in a wagon's Passengers, and a Run can start
@@ -2156,13 +2170,21 @@ loop(0.15, function()
     if os.clock() - run.watchAt < S.ShootDelay or os.clock() - run.shotAt < 1.5 then return end
     local min = run.event == "Empty" and 100 or shootMin() -- "Empty or not?": the wagon may hold no anomaly, so only a scan-confirmed one is shot
     local m = topSuspect(min)
-    if not m then return end
+    if not m then run.shootTarget = nil return end
+    run.shootTarget = m
     -- a certain suspect always beats a maybe: aim at it (and walk toward it below) instead of stalling or
     -- wasting the shot elsewhere (2026-12-20 Loose End: the certain Decoupled was blocked and the run died)
     if not (sus[m].sure or sus[m].confirmed or sus[m].monster) then
         for x, st in pairs(sus) do
             if x.Parent and not st.dead and not st.clean and (st.sure or st.confirmed or st.monster) then m = x break end
         end
+    end
+    if S.AutoAim then
+        local cam = workspace.CurrentCamera
+        local point = cam and bestVisibleAimPoint(m, cam)
+        if not point then return end
+        local delta = point - cam.CFrame.Position
+        if delta.Magnitude < 0.01 or cam.CFrame.LookVector:Dot(delta.Unit) < 0.9985 then return end
     end
     local o, d = clearShot(m)
     if not o and min <= 0.5 and A("TimeLeft", 99) <= 3 and not (sus[m].sure or sus[m].confirmed or sus[m].monster) then
@@ -2732,7 +2754,7 @@ local hop
 local T = UI.tab("异常检测")
 T:section("异常检测")
 T:toggle("异常特征检测​​", "Detect", save, "Watches every passenger and flags the ones that give themselves away: tell animations, joints bending too far, body parts changing size, face flashes, moving while frozen.")
-T:toggle("异常高亮 ESP​​", "高亮显示", save, "Red = certain (scanner or the game's own anomaly markers), orange = rules and learned clues agree, yellow = only one of them.")
+T:toggle("异常高亮 ESP​​", "ESP", save, "Red = certain (scanner or the game's own anomaly markers), orange = rules and learned clues agree, yellow = only one of them.")
 T:toggle("正常乘客标记​​", "Trust", save, "Green = scanner says clean. Grey = no tell seen yet (not proof).")
 T:toggle("发现异常时通知​​", "TellNotify", save)
 T:toggle("自适应学习​​", "Learn", save, "Every time you clear a wagon the hub studies what the anomaly you shot was doing versus everyone else: after 3 anomalies its learned clues start outranking the fixed rules, and rules that keep firing on normal passengers get muted. Saved between sessions.")
@@ -2757,26 +2779,26 @@ T:section("移动控制")
 T:toggle("自动前往下一节车厢​​", "NextWagon", save, "Walks into the next wagon as soon as its door opens.")
 T:toggle("自动拉紧刹车​​", "AutoBrake", save, "Pulls the emergency brake back up for you.")
 T:toggle("自动搜集物品​​", "AutoScavenge", save, "Walks to hidden seat coins and grabs them.")
-T:toggle("Patrol the aisle\u{200B}\u{200B}", "Patrol", save, "Walks past the passengers early in each wagon so up-close tells (near sounds, heads that follow you) can show. Turn it off to compare runs without it.")
-T:toggle("Auto Krampus\u{200B}\u{200B}", "Krampus", save, "At the Krampus stop it keeps throwing at him while the game says the fight is on, and votes at the stop so an unattended run never stalls.")
-T:choice("Krampus vote", "KrampusVote", {"Continue", "Escape"}, save, "What the farm votes at the Krampus stop.")
+T:toggle("车厢巡查​​", "Patrol", save, "每节车厢开始时经过乘客附近，以便发现近距离线索。关闭后可对比效果。")
+T:toggle("自动应对坎卜斯​​", "Krampus", save, "到达坎卜斯站点后自动参与战斗并投票，避免无人操作时卡住。")
+T:choice("坎卜斯站点投票", "KrampusVote", {"继续", "逃离"}, save, "自动刷关在坎卜斯站点选择的选项。")
 T:section("道具")
 T:toggle("自动使用列车员无线电​​", "AutoRadio", save, "Uses a conductor radio when no tell has shown after 5 s. The Guide tab lists every radio line.")
 T:toggle("自动使用幸运硬币​​", "AutoCoin", save, "Flips a lucky coin when no tell has shown after 5 s.")
 T:toggle("自动购买幸运硬币​​", "BuyCoin", save, "Endless stations: walks to the Lucky Coin pad and buys one per stop with coins (never Robux).")
 T:slider("保留最低金币数", "CoinKeep", 0, 5000, 50, save, "Never buys if it would leave you with fewer coins than this.")
-T:section("The Ambush")
-T:toggle("Auto Ambush fight (QTE)​​", "AutoQTE", save, "When the Ambush reaches you, presses the key the fight shows (F / G / R) with a human delay.")
+T:section("伏击战")
+T:toggle("自动完成伏击按键​​", "AutoQTE", save, "伏击战开始时，按提示自动输入按键，并加入模拟人工反应的延迟。")
 T:section("车厢之间")
 T:toggle("自动选择卡牌​​", "AutoCards", save, "Picks the best card (Keen Eye, Loud Tell, Extra Time, Bounty…), skips curses. Never rerolls (that's Robux).")
 T:toggle("到站自动准备​​", "AutoReady", save)
 T:toggle("自动跳过过场动画​​", "AutoSkip", save)
-T:choice("本局结束后", "AfterRun", {"Off", "Ride again", "Back to lobby"}, save, "Waits out revive offers, never buys one.")
+T:choice("本局结束后", "AfterRun", {"关闭", "再次乘车", "返回大厅"}, save, "等待复活选项结束，不会购买复活。")
 
 T = UI.tab("大厅")
 T:section("自动排队")
 T:toggle("自动开始游戏​​", "AutoQueue", save, "Makes a solo party on a pad and starts the run (lobby only).")
-T:choice("游戏难度", "QueueDiff", {"Easy", "Normal", "Hard", "Endless"}, save, "Hard unlocks after a Normal win.")
+T:choice("游戏难度", "QueueDiff", {"简单", "普通", "困难", "无尽"}, save, "普通难度获胜后解锁困难难度。")
 T:section("奖励")
 T:toggle("自动领取每日奖励​​", "AutoDaily", save, "Claims the daily streak in the lobby.")
 T:button("领取每日奖励", function() fire("CoinShop", "DailyClaim") notify("Daily", "Claim sent") end)
@@ -2813,7 +2835,7 @@ do
     local GS = game:GetService("GuiService")
     local TP = game:GetService("TeleportService")
     local HS = game:GetService("HttpService")
-    local player = game:GetService("玩家高亮").LocalPlayer
+    local player = game:GetService("Players").LocalPlayer
     local R = {alive=true,enabled=true,attempts=0,pending=false,links={},nextAt=0,placeId=game.PlaceId}
     local clock = ctx.clock or os.clock
     local cfg = "StizzyyyAutoReconnect.json"
@@ -2911,10 +2933,10 @@ do
         task.spawn(function() while R.alive do pcall(R.tick) task.wait(1) end end)
     end
     return R
-end)({gui=Gui,addToggle=function(enabled,changed) S.X_AutoReconnect=enabled T:toggle("Auto reconnect\u{200B}\u{200B}","X_AutoReconnect",function() changed(S.X_AutoReconnect) end,"Retries five times after a connection loss or timeout, with increasing delays. May return to the lobby. Needs Roblox and the executor to stay running. Use Reload after teleports to restart the hub.") end})
+end)({gui=Gui,addToggle=function(enabled,changed) S.X_AutoReconnect=enabled T:toggle("断线自动重连​​","X_AutoReconnect",function() changed(S.X_AutoReconnect) end,"连接断开或超时后最多重试五次，间隔逐渐增加。需要保持 Roblox 和执行器运行；传送后可使用重新加载恢复脚本。") end})
 end
 
-T:toggle("Live panel​​", "Panel", save, "Small draggable panel: wagon, lives, time, suspect, scans, coins, quests.")
+T:toggle("实时信息面板​​", "Panel", save, "显示车厢、生命、时间、可疑乘客、扫描次数、金币和任务。")
 -- Research logger (off by default): records what passengers do to a local folder so missed tells can be found later.
 -- Nothing is attached until you switch it on; sessions finalize at 128 MB and continue in a new folder; it resumes after teleports.
 local attachLogger = function(ctx)
