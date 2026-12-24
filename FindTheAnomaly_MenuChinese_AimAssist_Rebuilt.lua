@@ -2084,6 +2084,15 @@ end
 -- Independent camera aim: checks visible points across each suspect's body, including corners.
 -- This works even when only part of the body enters the screen; it never moves the player's character.
 local liveChaser -- assigned below; the moving phase aims at the active Chaser
+local function approachTarget(m)
+    local tr, r = m and m:FindFirstChild("HumanoidRootPart"), root()
+    if not (tr and r) then return end
+    local away = (r.Position - tr.Position) * Vector3.new(1, 0, 1)
+    if away.Magnitude < 0.1 then away = Vector3.new(0, 0, 1) end
+    -- Stop at a safe aiming distance instead of walking into the passenger.
+    local goal = tr.Position + away.Unit * 9
+    moveTo(Vector3.new(goal.X, 0, goal.Z))
+end
 local function bestVisibleAimPoint(m, cam)
     if not (m and m.Parent and cam) then return end
     local centre = cam.ViewportSize / 2
@@ -2117,6 +2126,15 @@ conn(RunS.RenderStepped, function()
         end
     end
     local point = target and bestVisibleAimPoint(target, cam)
+    if not point and target then
+        -- If the passenger is outside the screen, first turn toward its body and walk
+        -- into a clear viewing angle; do not wait forever for an already-visible target.
+        local part = target:FindFirstChild("Head") or target:FindFirstChild("HumanoidRootPart")
+        if part then
+            point = part.Position
+            if watching() then approachTarget(target) end
+        end
+    end
     if not point then return end
     run.aimPoint, run.aimTarget = point, target
     local origin = cam.CFrame.Position
@@ -2203,8 +2221,9 @@ loop(0.15, function()
         end
     end
     if not o then
-        -- Never auto-walk toward a suspect just to obtain a shot. Aim/shoot only from the current position.
-        moveTo(nil)
+        -- With aim assist enabled, approach the selected suspect while keeping
+        -- enough distance to turn and line up the shot. Otherwise stay put.
+        if S.AutoAim then approachTarget(m) else moveTo(nil) end
         return
     end
     if run.parasite and not (sus[m] and sus[m].sure == PARA_TXT) then return end -- the Hitchhiker jumped (or is mid-flight) since this target was picked
