@@ -1451,7 +1451,7 @@ loop(0.2, function()
                             if S.Notify then notify("Learned from the loss", "The passenger that lunged at you was the anomaly", GOLD) end
                         end
                     elseif name == "Stand" and run.event == "Off" and A("Phase") == "Watching" then s.sure = s.sure or "Stands up when nobody should" bump(m, "aStand", 5, "Stands up when nobody should")
-                    elseif name and not s.dead then bump(m, "a" .. name, (name == "Stand" and run.event == "Off") and 3 or ACT_PTS[name] or 3, "Tell: " .. name) -- everyone stands in events; alone it's a tell. Not on the dead: logged 2026-12-20, every Act on a normal was the death reaction after a shot (idle=Dead)
+                    elseif name and not s.dead then if run.event == "Off" and ACT_PTS[name] == nil then s.sure = s.sure or ("Tell: " .. name) end bump(m, "a" .. name, (name == "Stand" and run.event == "Off") and 3 or ACT_PTS[name] or 3, "Tell: " .. name) -- non-event Act_* anomaly animations are decisive; Faint/Lean are event reactions, and Stand is handled separately
                     elseif FROZEN[run.event] and os.clock() - s.t0 > 2 and tr.IsPlaying and tr.Speed > 0 then bump(m, "frz", 3, "Moves while everyone is frozen") end
                 end
             end
