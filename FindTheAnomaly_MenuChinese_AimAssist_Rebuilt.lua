@@ -2083,6 +2083,7 @@ local function clearShot(m)
 end
 -- Independent camera aim: checks visible points across each suspect's body, including corners.
 -- This works even when only part of the body enters the screen; it never moves the player's character.
+local liveChaser -- assigned below; the moving phase aims at the active Chaser
 local function bestVisibleAimPoint(m, cam)
     if not (m and m.Parent and cam) then return end
     local centre = cam.ViewportSize / 2
@@ -2106,11 +2107,11 @@ local function bestVisibleAimPoint(m, cam)
     return bestPoint
 end
 conn(RunS.RenderStepped, function()
-    if not on("AutoAim") or not watching() or A("Reloading") or A("BrakeCam") or A("FightCam") then return end
+    if not on("AutoAim") or not inRun() or A("Reloading") or A("BrakeCam") or A("FightCam") then return end
     local cam = workspace.CurrentCamera
     if not cam then return end
-    local target = run.shootTarget or topSuspect(1)
-    if not target then
+    local target = watching() and (run.shootTarget or topSuspect(1)) or (liveChaser and liveChaser())
+    if watching() and not target then
         for m, st in pairs(sus) do
             if m.Parent and not st.dead and not st.clean and (st.sure or st.confirmed or st.monster) then target = m break end
         end
@@ -2132,7 +2133,7 @@ do local runs = workspace:FindFirstChild("Runs") if runs then
     for _, d in ipairs(runs:GetDescendants()) do if d.Name == "Chaser" and d:IsA("Model") then CHASERS[d] = true end end
     conn(runs.DescendantAdded, function(d) if d.Name == "Chaser" and d:IsA("Model") then CHASERS[d] = true end end)
 end end
-local function liveChaser()
+liveChaser = function()
     local r = root()
     if not r then return end
     local best, bd
