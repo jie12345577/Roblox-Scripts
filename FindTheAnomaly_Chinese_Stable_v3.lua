@@ -2200,18 +2200,10 @@ loop(0.15, function()
     if S.HoldNoShoot and run.event == "NoShoot" then return end
     if os.clock() - run.watchAt < S.ShootDelay or os.clock() - run.shotAt < 1.5 then return end
     local min = run.event == "Empty" and 100 or shootMin()
-    local m
-    if S.Farm then
-        -- Preserve the original author's countdown guessing thresholds during auto-farm only.
-        m = topSuspect(min)
-    else
-        -- In normal play, only a successful scanner confirmation can authorize a shot.
-        for x, st in pairs(sus) do
-            if x.Parent and st.confirmed and not st.dead and not st.clean then
-                if not m or rank(st) > rank(sus[m]) then m = x end
-            end
-        end
-    end
+    -- Match the original author's mode-specific threshold:
+    -- normal play uses the selected ShootMode; auto-farm alone lowers it as the countdown runs out.
+    -- Certain (red) tells rank as 100, so they can be shot even in "Scan confirms" mode.
+    local m = topSuspect(min)
     if not m then run.shootTarget = nil return end
     -- In auto-farm, preserve the original priority: a certain anomaly beats a weaker suspect.
     if S.Farm and not (sus[m].sure or sus[m].confirmed or sus[m].monster) then
