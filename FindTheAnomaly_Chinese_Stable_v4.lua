@@ -92,7 +92,7 @@ local S = {
     -- anomaly
     Detect = true, ESP = true, Trust = true, TellNotify = true, Learn = true, Logger = false,
     AutoScan = false, ScanUnknown = false,
-    AutoShoot = false, ShootMode = "扫描确认", ShootDelay = 2, HoldNoShoot = true,
+    AutoShoot = false, ShootMode = "扫描确认", ShootDelay = 2, FrontOnly = false, HoldNoShoot = true,
     -- run
     NextWagon = false, AutoBrake = false, AutoScavenge = false, AutoCards = false, AutoRadio = false, AutoCoin = false, BuyCoin = false, CoinKeep = 500, AutoQTE = false,
     AutoReady = false, AutoSkip = false, AfterRun = "Off", Farm = false, Patrol = true, Krampus = true, KrampusVote = "Continue",
@@ -2135,7 +2135,7 @@ loop(0.1, function() -- shoot it the moment there's a clear line, otherwise back
     local ch = liveChaser()
     if not ch then return end
     local o, d = clearShot(ch)
-    if o then if facingTarget(ch) and os.clock() - run.shotAt >= 0.6 then run.shotAt = os.clock() fire("Fire", o, d) end return end
+    if o then if (not S.FrontOnly or facingTarget(ch)) and os.clock() - run.shotAt >= 0.6 then run.shotAt = os.clock() fire("Fire", o, d) end return end
     local p, r = ch:FindFirstChild("HumanoidRootPart"), root()
     if p and r then local away = (r.Position - p.Position) * Vector3.new(1, 0, 1) if away.Magnitude > 0.1 then moveTo(r.Position + away.Unit * 14) end end
 end)
@@ -2184,7 +2184,7 @@ loop(0.15, function()
         end
     end
     run.shootTarget = m
-    if o and not facingTarget(m) then return end -- never fire at a target behind the character
+    if o and S.FrontOnly and not facingTarget(m) then return end -- optional front-facing restriction; off = original unrestricted behavior
     if not o then
         local p = head(m)
         local r = root()
@@ -2332,7 +2332,7 @@ loop(0.1, function()
     end
     local o, d = clearShot(target)
     if o then
-        if facingTarget(target) and os.clock() - run.shotAt >= 0.6 then
+        if (not S.FrontOnly or facingTarget(target)) and os.clock() - run.shotAt >= 0.6 then
             run.shotAt = os.clock()
             -- attribute the shot like the main path, so the kill line names the real target
             run.lastShotName, run.lastShotIdle = target.Name, tostring(target:GetAttribute("Idle"))
@@ -2799,6 +2799,7 @@ T:toggle("没有异常线索时也扫描​​", "ScanUnknown", save, "连续 3 
 T:section("自动射击")
 T:toggle("自动开枪​​", "AutoShoot", save, "按下方射击判定条件自动选择目标；红色确定异常可直接射击。不会转动摄像机，目标被遮挡时会尝试沿过道靠近。默认关闭。")
 T:choice("射击判定条件", "ShootMode", {"扫描确认", "强异常线索", "任意异常线索"}, save, "扫描确认：红色确定异常直接射击，其他目标需扫描确认；强异常线索：达到强线索阈值即可射击；任意异常线索：达到普通线索阈值即可射击。普通模式不启用倒计时猜测；自动刷关保留原作者倒计时阈值。")
+T:toggle("仅限角色朝向开枪", "FrontOnly", save, "关闭：使用原作者模式，不限制角色朝向；开启：只在角色面朝目标时开枪，不限制屏幕范围，不转动摄像机，也不让子弹追踪。")
 T:slider("开枪前等待（秒）", "ShootDelay", 0, 15, 0.5, save, "车厢开始后等待多少秒才允许自动射击。")
 T:toggle("Hold fire on 'Don't shoot' events​​", "HoldNoShoot", save, "Lets the 'trust them' event end the ride for the trust ending.")
 
