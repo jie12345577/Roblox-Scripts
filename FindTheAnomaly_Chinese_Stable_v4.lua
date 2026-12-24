@@ -115,6 +115,7 @@ end
 pcall(function() mergeSettings(Http:JSONDecode(readfile(CFG))) end)
 pcall(function() mergeSettings(ENV.__FTA_SETTINGS) end)
 S.Panel = false -- hide the live status overlay by default; the menu toggle can show it again
+S.AutoQueue = false -- always start with automatic game start disabled; ignore stale saved true values
 H.S = S
 local function save()
     pcall(function() ENV.__FTA_SETTINGS = Http:JSONDecode(Http:JSONEncode(S)) end)
