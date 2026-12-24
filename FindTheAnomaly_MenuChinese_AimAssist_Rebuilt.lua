@@ -3399,7 +3399,7 @@ conn(UIS.InputBegan, function(i, gp)
     if i.KeyCode == Enum.KeyCode.RightShift then Win.Visible = not Win.Visible
     elseif i.KeyCode == Enum.KeyCode.F6 then H.paused = not H.paused notify("Find The Anomaly Hub", H.paused and "Paused · F6 to resume" or "Resumed", C.clay) end
 end)
-local RELOAD = 'if not game:IsLoaded() then game.Loaded:Wait() end task.wait(3) loadstring(game:HttpGet("https://pastefy.app/qtSDE6q9/raw?t=" .. os.time()))()'
+local RELOAD = 'if not game:IsLoaded() then game.Loaded:Wait() end task.wait(3) loadstring(game:HttpGet("https://raw.githubusercontent.com/jie12345577/Roblox-Scripts/main/FindTheAnomaly_MenuChinese_AimAssist_Rebuilt.lua"))()'
 local function queueReload() if queue_on_teleport and S.ReloadTP and not H.queued then H.queued = true pcall(queue_on_teleport, RELOAD) end end
 queueReload()
 if queue_on_teleport then conn(LP.OnTeleport, function(st) if st == Enum.TeleportState.Started then queueReload() end end) end
