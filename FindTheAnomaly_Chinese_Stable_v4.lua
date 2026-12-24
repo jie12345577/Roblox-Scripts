@@ -2090,6 +2090,28 @@ local function clearShot(m)
     end
     return try(big)
 end
+-- Do not shoot behind the character: this is a facing check, NOT a screen/viewport limit.
+-- Keep the original camera ray and hit test; never rotate the camera or bend the shot.
+local function facingTarget(m)
+    local r = root()
+    if not (r and m and m.Parent) then return false end
+    local p = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChild("UpperTorso") or m:FindFirstChild("Head")
+    if not p then
+        local big, size
+        for _, part in ipairs(m:GetDescendants()) do
+            if part:IsA("BasePart") and part:FindFirstAncestorOfClass("Model") == m then
+                local n = part.Size.Magnitude
+                if not size or n > size then big, size = part, n end
+            end
+        end
+        p = big
+    end
+    if not p then return false end
+    local toTarget = Vector3.new(p.Position.X - r.Position.X, 0, p.Position.Z - r.Position.Z)
+    local forward = Vector3.new(r.CFrame.LookVector.X, 0, r.CFrame.LookVector.Z)
+    if toTarget.Magnitude < 0.1 or forward.Magnitude < 0.1 then return false end
+    return forward.Unit:Dot(toTarget.Unit) >= 0.35 -- roughly the front 140-degree arc
+end
 local liveChaser
 -- The Runner: the game finds the Chaser anywhere under workspace.Runs (RunFX), not only in a wagon's Passengers, and a Run can start
 -- between wagons. Logged 2026-12-11: the hub never saw it, stood still, and got caught 3 s after "Run". Track every Chaser as it's added.
@@ -2113,7 +2135,7 @@ loop(0.1, function() -- shoot it the moment there's a clear line, otherwise back
     local ch = liveChaser()
     if not ch then return end
     local o, d = clearShot(ch)
-    if o then if os.clock() - run.shotAt >= 0.6 then run.shotAt = os.clock() fire("Fire", o, d) end return end
+    if o then if facingTarget(ch) and os.clock() - run.shotAt >= 0.6 then run.shotAt = os.clock() fire("Fire", o, d) end return end
     local p, r = ch:FindFirstChild("HumanoidRootPart"), root()
     if p and r then local away = (r.Position - p.Position) * Vector3.new(1, 0, 1) if away.Magnitude > 0.1 then moveTo(r.Position + away.Unit * 14) end end
 end)
@@ -2162,6 +2184,7 @@ loop(0.15, function()
         end
     end
     run.shootTarget = m
+    if o and not facingTarget(m) then return end -- never fire at a target behind the character
     if not o then
         local p = head(m)
         local r = root()
@@ -2309,7 +2332,7 @@ loop(0.1, function()
     end
     local o, d = clearShot(target)
     if o then
-        if os.clock() - run.shotAt >= 0.6 then
+        if facingTarget(target) and os.clock() - run.shotAt >= 0.6 then
             run.shotAt = os.clock()
             -- attribute the shot like the main path, so the kill line names the real target
             run.lastShotName, run.lastShotIdle = target.Name, tostring(target:GetAttribute("Idle"))
