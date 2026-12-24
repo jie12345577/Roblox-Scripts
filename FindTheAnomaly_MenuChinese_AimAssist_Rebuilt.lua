@@ -188,6 +188,7 @@ local function mergeSettings(t)
 end
 pcall(function() mergeSettings(Http:JSONDecode(readfile(CFG))) end)
 pcall(function() mergeSettings(ENV.__FTA_SETTINGS) end)
+S.Panel = false -- hide the live status overlay by default; the menu toggle can show it again
 H.S = S
 local function save()
     pcall(function() ENV.__FTA_SETTINGS = Http:JSONDecode(Http:JSONEncode(S)) end)
@@ -2104,7 +2105,7 @@ local function bestVisibleAimPoint(m, cam)
     end
     return bestPoint
 end
-loop(0.03, function()
+conn(RunS.RenderStepped, function()
     if not on("AutoAim") or not watching() or A("Reloading") or A("BrakeCam") or A("FightCam") then return end
     local cam = workspace.CurrentCamera
     if not cam then return end
@@ -2121,7 +2122,7 @@ loop(0.03, function()
     local delta = point - origin
     if delta.Magnitude < 0.01 then return end
     local desired = CFrame.lookAt(origin, point)
-    cam.CFrame = cam.CFrame:Lerp(desired, 0.32)
+    cam.CFrame = cam.CFrame:Lerp(desired, 0.4)
 end)
 
 -- The Runner: the game finds the Chaser anywhere under workspace.Runs (RunFX), not only in a wagon's Passengers, and a Run can start
