@@ -3615,7 +3615,7 @@ function H.Unload()
     pcall(Gui.Destroy, Gui)
     if G.HFTA == H then G.HFTA = nil end
 end
-print("[FTA CN] Menu tabs created: " .. tostring(#tabs))
+task.defer(function() print("[FTA CN] Menu tabs created: " .. tostring(#tabs)) end)
 notify("Find The Anomaly Hub", "Loaded · RightShift = menu · F6 = pause", C.clay)
 end
 HubBody()
