@@ -2179,6 +2179,7 @@ loop(0.15, function()
             if x.Parent and not st.dead and not st.clean and (st.sure or st.confirmed or st.monster) then m = x break end
         end
     end
+    run.shootTarget = m
     if S.AutoAim then
         local cam = workspace.CurrentCamera
         local point = cam and bestVisibleAimPoint(m, cam)
@@ -2942,7 +2943,7 @@ T:toggle("实时信息面板​​", "Panel", save, "显示车厢、生命、时
 local attachLogger = function(ctx)
     local H, UI = ctx.H, ctx.UI
     local Http = game:GetService("HttpService")
-    local Players = game:GetService("玩家高亮")
+    local Players = game:GetService("Players")
     local LP = Players.LocalPlayer
     local L = {alive = true, active = false, links = {}, models = {}, aliases = setmetatable({}, {__mode="k"}), objects = setmetatable({}, {__mode="k"}),
         nextAlias = 0, private = {}, buffer = {}, buffered = 0, dropped = 0, errors = 0,
