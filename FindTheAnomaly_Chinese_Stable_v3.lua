@@ -2114,13 +2114,13 @@ loop(0.5, function()
 end)
 
 ----------------------------------------------------------------- shooting (the game's own gun, one shot like a click)
-local SHOOT_MIN = {
-    ["Scan confirms"] = 100, ["Strong tell"] = 3, ["Any tell"] = 2,
-    ["扫描确认"] = 100, ["强异常线索"] = 3, ["任意异常线索"] = 2
-}
-local function shootMin()
-    -- User requirement: automatic shooting is scanner-confirmed only.
-    -- Do not lower the threshold during auto farm or near the wagon timeout.
+local SHOOT_MIN = {["Scan confirms"] = 100, ["Strong tell"] = 3, ["Any tell"] = 2}
+local function shootMin() -- auto farm: red right away; tells can show up late, so others wait until the clock runs low
+    if not S.Farm then return SHOOT_MIN[S.ShootMode] or 100 end -- the farm keeps its own rules even if you also switch Auto shoot on (it used to fall back to "Scan confirms" and stop guessing)
+    local t = A("TimeLeft", 99)
+    if t <= 2 then return 0 end -- out of time: a guess beats losing the life to the clock (soft ratio breaks ties)
+    if t <= 6 then return 0.5 end -- weak but real hunch
+    if t <= 15 then return 3 end -- only a real rule, not a weak hunch, before then
     return 100
 end
 local rp = RaycastParams.new()
@@ -2199,23 +2199,40 @@ loop(0.15, function()
     if not (on("AutoShoot") and watching()) or A("Reloading") or A("ScannerOut") or run.scanning or A("BrakeCam") or A("FightCam") then return end
     if S.HoldNoShoot and run.event == "NoShoot" then return end
     if os.clock() - run.watchAt < S.ShootDelay or os.clock() - run.shotAt < 1.5 then return end
-    local min = run.event == "Empty" and 100 or shootMin() -- "Empty or not?": the wagon may hold no anomaly, so only a scan-confirmed one is shot
-    -- Strict rule: red / sure / monster clues are not enough. Only a successful scanner confirmation may fire.
+    local min = run.event == "Empty" and 100 or shootMin()
     local m
-    for x, st in pairs(sus) do
-        if x.Parent and st.confirmed and not st.dead and not st.clean then
-            if not m then
-                m = x
-            else
-                local a, b = rank(st), rank(sus[m])
-                if a > b then m = x end
+    if S.Farm then
+        -- Preserve the original author's countdown guessing thresholds during auto-farm only.
+        m = topSuspect(min)
+    else
+        -- In normal play, only a successful scanner confirmation can authorize a shot.
+        for x, st in pairs(sus) do
+            if x.Parent and st.confirmed and not st.dead and not st.clean then
+                if not m or rank(st) > rank(sus[m]) then m = x end
             end
         end
     end
     if not m then run.shootTarget = nil return end
-    -- Keep the original target-selection logic; only fire when its original-priority body part is on-screen and raycast-confirmed.
+    -- In auto-farm, preserve the original priority: a certain anomaly beats a weaker suspect.
+    if S.Farm and not (sus[m].sure or sus[m].confirmed or sus[m].monster) then
+        for x, st in pairs(sus) do
+            if x.Parent and not st.dead and not st.clean and (st.sure or st.confirmed or st.monster) then m = x break end
+        end
+    end
     local o, d = clearShot(m)
-nd
+    if S.Farm and not o and min <= 0.5 and A("TimeLeft", 99) <= 3 and not (sus[m].sure or sus[m].confirmed or sus[m].monster) then
+        -- Original last-seconds fallback: choose the best-ranked target with a clear ray.
+        local bs, bsoft
+        for x, st in pairs(sus) do
+            if x.Parent and not st.dead and not st.clean and rank(st) >= min then
+                local xo, xd = clearShot(x)
+                local r, sf = rank(st), st.soft or 0
+                if xo and (not bs or r > bs + 1e-6 or (math.abs(r - bs) <= 1e-6 and sf > (bsoft or 0))) then
+                    m, o, d, bs, bsoft = x, xo, xd, r, sf
+                end
+            end
+        end
+    end
     run.shootTarget = m
     if not o then
         local p = head(m)
@@ -2228,26 +2245,36 @@ nd
         end
         return
     end
-    if run.parasite and not (sus[m] and sus[m].sure == PARA_TXT) then return end -- the Hitchhiker jumped (or is mid-flight) since this target was picked
+    if run.parasite and not (sus[m] and sus[m].sure == PARA_TXT) then return end
     run.shotAt = os.clock()
     H.farm = H.farm or {hit = 0, miss = 0, best = 0}
     local sm2 = sus[m]
-    run.lastShotClass = (sm2.sure or sm2.confirmed or sm2.monster) and "certain" or ((min > 0.5 and next(sm2.keys or {})) and "measured" or "guess") -- a learned-only shot with no named rule is a weak hunch: it counts lucky, not detected
+    run.lastShotClass = (sm2.sure or sm2.confirmed or sm2.monster) and "certain" or ((min > 0.5 and next(sm2.keys or {})) and "measured" or "guess")
     run.lastShotName, run.lastShotIdle = m.Name, tostring(m:GetAttribute("Idle"))
-    run.lastShotWhy = tostring(sm2.sure or sm2.why or (function() -- a measured kill must always name a rule
+    run.lastShotWhy = tostring(sm2.sure or sm2.why or (function()
         local t = {}
         for k in pairs(sm2.keys or {}) do t[#t + 1] = k end
         table.sort(t)
         return t[1] and (sm2.whys[t[1]] or t[1]) or ""
     end)())
-    run.lastShotKeys = (function() local t = {} for k in pairs(sm2.keys or {}) do t[#t + 1] = k end table.sort(t) return table.concat(t, ",") end)()
+    run.lastShotKeys = (function()
+        local t = {}
+        for k in pairs(sm2.keys or {}) do t[#t + 1] = k end
+        table.sort(t)
+        return table.concat(t, ",")
+    end)()
     if sm2.sure or sm2.confirmed or sm2.monster then H.farm.certain = (H.farm.certain or 0) + 1
     elseif min > 0.5 then H.farm.measured = (H.farm.measured or 0) + 1
     else
-        H.farm.guess = (H.farm.guess or 0) + 1 -- the clock allowed a shot no real rule backed
+        H.farm.guess = (H.farm.guess or 0) + 1
         if rank(sm2) <= 0.5 then H.farm.zero = (H.farm.zero or 0) + 1 end
     end
-    if getgenv().FTA_DEBUG then local ss = sus[m] print(string.format("[shot] %s idle=%s score=%s sure=%s L=%.1f soft=%.1f why=%s t=%s", m.Name, tostring(m:GetAttribute("Idle")), tostring(ss and ss.score), tostring(ss and ss.sure), tonumber(ss and ss.L) or 0, tonumber(ss and ss.soft) or 0, tostring(ss and ss.why), tostring(A("TimeLeft")))) end
+    if getgenv().FTA_DEBUG then
+        local ss = sus[m]
+        print(string.format("[shot] %s idle=%s score=%s sure=%s L=%.1f soft=%.1f why=%s t=%s",
+            m.Name, tostring(m:GetAttribute("Idle")), tostring(ss and ss.score), tostring(ss and ss.sure),
+            tonumber(ss and ss.L) or 0, tonumber(ss and ss.soft) or 0, tostring(ss and ss.why), tostring(A("TimeLeft"))))
+    end
     fire("Fire", o, d)
 end)
 
