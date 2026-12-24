@@ -2049,31 +2049,15 @@ if Scanner then
     end)
 end
 -- auto walk: this game overrides Humanoid:MoveTo, so steer every frame right after its own movement code; a goal not renewed for 0.6 s lapses
-local walkGoal, walkAt, walkPriority
--- Movement requests share one controller. Higher priority requests (wagon transition / combat)
--- cannot be overwritten by the low-priority early patrol oscillation.
-local function moveTo(p, priority)
-    priority = priority or 2
-    local active = walkGoal and walkAt and os.clock() - walkAt <= 0.6
-    if p then
-        if active and priority < (walkPriority or 0) then return end
-        walkGoal, walkAt, walkPriority = Vector3.new(p.X, 0, p.Z), os.clock(), priority
-    else
-        if active and priority < (walkPriority or 0) then return end
-        walkGoal, walkAt, walkPriority = nil, nil, 0
-    end
-end
+local walkGoal, walkAt
+local function moveTo(p) walkGoal, walkAt = p and Vector3.new(p.X, 0, p.Z), os.clock() end
 pcall(function() RunS:UnbindFromRenderStep("FTAWalk") end)
 RunS:BindToRenderStep("FTAWalk", Enum.RenderPriority.Input.Value + 1, function()
     if not walkGoal or not H.alive or H.paused then return end
     local r, h = root(), hum()
     if not (r and h) then return end
     local d = walkGoal - Vector3.new(r.Position.X, 0, r.Position.Z)
-    if d.Magnitude < 1.5 or os.clock() - walkAt > 0.6 then
-        walkGoal, walkAt, walkPriority = nil, nil, 0
-        h:Move(Vector3.zero, false)
-        return
-    end
+    if d.Magnitude < 1.5 or os.clock() - walkAt > 0.6 then walkGoal = nil h:Move(Vector3.zero, false) return end
     h:Move(d.Unit, false)
 end)
 local function walkTo(pos, within, timeout)
@@ -2561,7 +2545,7 @@ loop(0.4, function()
     end
     if cur and nxt and cur ~= nxt then
         local p = nxt:GetPivot().Position
-        moveTo(Vector3.new(p.X, 0, A("LaneZ", p.Z)), 3)
+        moveTo(Vector3.new(p.X, 0, A("LaneZ", p.Z)))
     end
 end)
 
@@ -3676,10 +3660,10 @@ do
         end
         -- patrol early on: near sounds (the Murmur is only audible up close) and passengers that only react when you pass
         local early = (A("TimeLeft") or 0) > 12 and os.clock() - run.watchAt < 22
-        if S.Farm and S.Patrol and not on("NextWagon") and lo and early and not topSuspect(15) and (run.event == "Off" or run.event == "NightShift") then
+        if S.Farm and S.Patrol and lo and early and not topSuspect(15) and (run.event == "Off" or run.event == "NightShift") then
             local goal = leg == 1 and lo or hi
             if math.abs(r.Position.X - goal) < 3 then leg = -leg goal = leg == 1 and lo or hi end
-            moveTo(Vector3.new(goal, 0, A("LaneZ", r.Position.Z)), 1)
+            moveTo(Vector3.new(goal, 0, A("LaneZ", r.Position.Z)))
         end
     end)
 end
