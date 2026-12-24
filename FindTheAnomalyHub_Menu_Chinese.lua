@@ -753,7 +753,7 @@ local function applyTheme()
 end
 H.applyTheme = applyTheme
 task.defer(function()
-    local T = UI.tab("主题", 999)
+    local T = UI.tab("主题设置", 999)
     T:section("预设")
     local names = {} for _, p in ipairs(PRESETS) do names[#names + 1] = p.name end
     local repaintPickers = {}
