@@ -2215,18 +2215,7 @@ loop(0.15, function()
     if not m then run.shootTarget = nil return end
     -- Keep the original target-selection logic; only fire when its original-priority body part is on-screen and raycast-confirmed.
     local o, d = clearShot(m)
-    if not o and false then -- guessing shots are disabled: scan confirmation is required
-        -- guessing with the clock almost out: walking round a seat screen takes longer than the time left (2026-12-20: timed out
-        -- with a full wagon in view). Take the best-ranked suspect that can be hit from right here instead.
-        local bs, bsoft
-        for x, st in pairs(sus) do
-            if x.Parent and st.confirmed and not st.dead and not st.clean and rank(st) >= 100 then
-                local xo, xd = clearShot(x)
-                local r, sf = rank(st), st.soft or 0
-                if xo and (not bs or r > bs + 1e-6 or (math.abs(r - bs) <= 1e-6 and sf > (bsoft or 0))) then m, o, d, bs, bsoft = x, xo, xd, r, sf end
-            end
-        end
-    end
+nd
     run.shootTarget = m
     if not o then
         local p = head(m)
