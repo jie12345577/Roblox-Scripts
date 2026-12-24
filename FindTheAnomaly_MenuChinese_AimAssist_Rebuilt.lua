@@ -1460,8 +1460,32 @@ loop(0.2, function()
 end)
 
 -- every second: assured checks, then this passenger's measurements, then compare them with learned normals
+local function medianNumber(t)
+    table.sort(t)
+    local n = #t
+    if n == 0 then return 0 end
+    if n % 2 == 1 then return t[(n + 1) / 2] end
+    return (t[n / 2] + t[n / 2 + 1]) / 2
+end
 loop(1, function()
     if not S.Detect then return end
+    -- Estimate the wagon's shared movement from normal passengers. A seat teleport is
+    -- the passenger's displacement relative to that shared movement, not the train's motion.
+    local deltas = {}
+    for m, s in pairs(sus) do
+        local r = m.Parent and m:FindFirstChild("HumanoidRootPart")
+        if r and s.prevPos and s.car then
+            local d = r.Position - s.prevPos
+            deltas[s.car] = deltas[s.car] or {x = {}, y = {}, z = {}}
+            table.insert(deltas[s.car].x, d.X)
+            table.insert(deltas[s.car].y, d.Y)
+            table.insert(deltas[s.car].z, d.Z)
+        end
+    end
+    local drift = {}
+    for car, d in pairs(deltas) do
+        if #d.x >= 3 then drift[car] = Vector3.new(medianNumber(d.x), medianNumber(d.y), medianNumber(d.z)) end
+    end
     local lane = A("LaneZ")
     local flip = run.event == "UpsideDown" or os.clock() - (run.eventAt or -99) < 3 -- the wagon flips (and flips back): world positions jump, so position rules pause
     local cam = workspace.CurrentCamera
@@ -1472,6 +1496,21 @@ loop(1, function()
             byCar[s.car] = byCar[s.car] or {}
             table.insert(byCar[s.car], m)
             local hd, ut, hrp = m:FindFirstChild("Head"), m:FindFirstChild("UpperTorso"), m:FindFirstChild("HumanoidRootPart")
+            -- A head visibly detached from the upper body is a deterministic tell, not a weak learned clue.
+            if hd and ut and hd:IsA("BasePart") and ut:IsA("BasePart") and run.event == "Off" and (hd.Position - ut.Position).Magnitude > 2.35 then
+                s.sure = s.sure or "Head separated from body (Headless)"
+                bump(m, "headseparate", 5, s.sure)
+            end
+            if hrp then
+                if s.prevPos and drift[s.car] and run.event == "Off" and not flip then
+                    local relativeJump = (hrp.Position - s.prevPos - drift[s.car]).Magnitude
+                    if relativeJump > 3.5 then
+                        s.sure = s.sure or "Teleports between seats (Seat Thief)"
+                        bump(m, "seatteleport", 5, s.sure)
+                    end
+                end
+                s.prevPos = hrp.Position
+            end
             -- ASSURED
             if hrp and lane and not flip and math.abs(hrp.Position.Z - lane) > 2.5 then -- seated: benches face the aisle
                 local toAisle = lane > hrp.Position.Z and 1 or -1
