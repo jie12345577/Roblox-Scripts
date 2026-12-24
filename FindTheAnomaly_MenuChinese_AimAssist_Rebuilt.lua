@@ -1025,13 +1025,64 @@ function H.mergeTrained(t, tag)
 end
 -- the author's trained data ships as a seed: a fresh install (less learned than the seed) gets it once, then keeps learning on its own
 local SEED_URL = "https://pastefy.app/FgflkolD/raw"
+local seedStatus = "等待下载"
 task.spawn(function()
     local ok, body = pcall(game.HttpGet, game, SEED_URL .. "?t=" .. os.time()) -- ?t: executors cache HttpGet per URL for the whole session
-    local ok2, t = pcall(Http.JSONDecode, Http, ok and body or "")
-    if not (ok2 and type(t) == "table" and t.learn) or learn.seeded == (t.tag or "seed") then return end -- a newer seed reaches players who have learned less than it
+    if not ok or type(body) ~= "string" or body == "" then
+        seedStatus = "下载失败"
+        warn("[FTA诊断] 训练数据库下载失败: " .. tostring(body))
+        return
+    end
+    local ok2, t = pcall(Http.JSONDecode, Http, body)
+    if not ok2 or type(t) ~= "table" or type(t.learn) ~= "table" or type(t.baseline) ~= "table" then
+        seedStatus = "数据解析失败或缺少字段"
+        warn("[FTA诊断] 训练数据库格式无效: " .. tostring(t))
+        return
+    end
+    if learn.seeded == (t.tag or "seed") then
+        seedStatus = "本次会话已加载过该版本"
+        return
+    end
     if learn.np < (tonumber(t.learn.np) or 0) then
-        if H.mergeTrained(t, t.tag or "seed") then notify("Find The Anomaly Hub", "Loaded trained data from " .. tostring(t.learn.np) .. " anomalies") end
-    else learn.seeded = t.tag or "seed" saveLearn() end
+        if H.mergeTrained(t, t.tag or "seed") then
+            seedStatus = "已合并远程训练数据"
+            if S.Notify then notify("Find The Anomaly Hub", "Loaded trained data from " .. tostring(t.learn.np) .. " anomalies") end
+        else
+            seedStatus = "远程数据合并失败"
+        end
+    else
+        seedStatus = "现有异常样本数不低于远程种子"
+        learn.seeded = t.tag or "seed"
+        saveLearn()
+    end
+end)
+
+-- Startup diagnostics: console only, so nothing covers the game view.
+task.delay(6, function()
+    local function countKeys(t)
+        local n = 0
+        for _ in pairs(type(t) == "table" and t or {}) do n = n + 1 end
+        return n
+    end
+    local baselineEntries, baselineSamples = 0, 0
+    for _, v in pairs(BL.d or {}) do
+        if type(v) == "table" and type(v.hi) == "table" then
+            baselineEntries = baselineEntries + 1
+            baselineSamples = baselineSamples + #v.hi
+        end
+    end
+    local animCount = countKeys(ACT)
+    local attrCount = countKeys(SURE) + countKeys(SURE_SND)
+    local learnedTokens = countKeys(learn.tok)
+    print("[FTA诊断] ===== 检测数据启动报告 =====")
+    print("[FTA诊断] 游戏图鉴 AnomalyInfo: " .. tostring(#INFO) .. " 条")
+    print("[FTA诊断] 固定属性/声音规则: " .. tostring(attrCount) .. " 条")
+    print("[FTA诊断] 游戏异常动画映射 Act_*: " .. tostring(animCount) .. " 条")
+    print("[FTA诊断] 学习数据库: 异常样本=" .. tostring(learn.np or 0) .. "，正常样本=" .. tostring(learn.nn or 0) .. "，特征词条=" .. tostring(learnedTokens))
+    print("[FTA诊断] 正常行为基准: " .. tostring(baselineEntries) .. " 组，样本总数=" .. tostring(baselineSamples))
+    print("[FTA诊断] 远程训练种子: " .. tostring(seedStatus))
+    print("[FTA诊断] 注意：图鉴条目数不等于可检测规则数；基准样本不足会导致部分动态特征不参与判定。")
+    print("[FTA诊断] =================================")
 end)
 
 -- adaptive false-positive removal: a fixed rule that keeps firing on passengers who turn out normal loses its
