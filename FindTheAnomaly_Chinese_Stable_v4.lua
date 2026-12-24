@@ -2678,7 +2678,7 @@ local function espFor(m)
     esp[m] = e
     return e
 end
-local function dropEsp(m) local e = esp[m] if not e then return end pcall(e.hl.Destroy, e.hl) esp[m] = nil end
+local function dropEsp(m) local e = esp[m] if not e then return end if e.bill then pcall(e.bill.Destroy, e.bill) end pcall(e.hl.Destroy, e.hl) esp[m] = nil end
 local function shortReason(raw)
     local v = tostring(raw or ""):lower()
     local rules = {
