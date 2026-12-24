@@ -2081,7 +2081,7 @@ local function shootMin() -- auto farm: red right away; tells can show up late, 
 end
 local rp = RaycastParams.new()
 rp.FilterType = Enum.RaycastFilterType.Exclude
-local function clearShot(m)
+local function clearShot(m, preferredPoint)
     local cam = workspace.CurrentCamera
     rp.FilterDescendantsInstances = {LP.Character}
     if run.event == "Decouple" then -- the split keeps a DecoupleBlock in place while the half with the anomaly leaves (BrakeFX), so it sits right on the line: ignore it
@@ -2120,6 +2120,12 @@ local function clearShot(m)
             local score = (Vector2.new(vp.X, vp.Y) - vpSize/2).Magnitude
             if not bestScore or score < bestScore then best, bestScore = point, score end
         end
+    end
+    -- Use the exact point selected by the camera aim when supplied. This prevents
+    -- the aim loop and the firing loop from choosing different body parts.
+    if preferredPoint then
+        local o, d = tryPoint(preferredPoint)
+        if o then return o, d end
     end
     return tryPoint(best)
 end
@@ -2233,23 +2239,19 @@ loop(0.15, function()
     local min = run.event == "Empty" and 100 or shootMin() -- "Empty or not?": the wagon may hold no anomaly, so only a scan-confirmed one is shot
     local m = topSuspect(min)
     if not m then run.shootTarget = nil return end
+    -- topSuspect already ranks certain targets above uncertain ones. Do not replace
+    -- it with the first item from pairs(sus): table iteration order is arbitrary and
+    -- was able to make the camera and the shot select different passengers.
     run.shootTarget = m
-    -- a certain suspect always beats a maybe: aim at it (and walk toward it below) instead of stalling or
-    -- wasting the shot elsewhere (2026-12-20 Loose End: the certain Decoupled was blocked and the run died)
-    if not (sus[m].sure or sus[m].confirmed or sus[m].monster) then
-        for x, st in pairs(sus) do
-            if x.Parent and not st.dead and not st.clean and (st.sure or st.confirmed or st.monster) then m = x break end
-        end
-    end
-    run.shootTarget = m
+    local aimPoint
     if S.AutoAim then
         local cam = workspace.CurrentCamera
-        local point = cam and bestVisibleAimPoint(m, cam)
-        if not point then return end
-        local delta = point - cam.CFrame.Position
+        aimPoint = cam and bestVisibleAimPoint(m, cam)
+        if not aimPoint then return end
+        local delta = aimPoint - cam.CFrame.Position
         if delta.Magnitude < 0.01 or cam.CFrame.LookVector:Dot(delta.Unit) < 0.9985 then return end
     end
-    local o, d = clearShot(m)
+    local o, d = clearShot(m, aimPoint)
     if not o and min <= 0.5 and A("TimeLeft", 99) <= 3 and not (sus[m].sure or sus[m].confirmed or sus[m].monster) then
         -- guessing with the clock almost out: walking round a seat screen takes longer than the time left (2026-12-20: timed out
         -- with a full wagon in view). Take the best-ranked suspect that can be hit from right here instead.
