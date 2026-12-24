@@ -2138,14 +2138,9 @@ local function clearShot(m)
     end
     local function try(p)
         if not p then return end
-        local vp, visible = cam:WorldToViewportPoint(p.Position)
-        local size = cam.ViewportSize
-        if not visible or vp.Z <= 0 or vp.X < 0 or vp.Y < 0 or vp.X > size.X or vp.Y > size.Y then return end
         local o = cam.CFrame.Position
-        local delta = p.Position - o
-        if delta.Magnitude < 0.01 then return end
-        local hit = workspace:Raycast(o, delta.Unit * (delta.Magnitude + 2), rp)
-        if hit and hit.Instance:IsDescendantOf(m) then return o, delta.Unit end
+        local hit = workspace:Raycast(o, (p.Position - o).Unit * ((p.Position - o).Magnitude + 2), rp)
+        if hit and hit.Instance:IsDescendantOf(m) then return o, (p.Position - o).Unit end
     end
     -- Keep the original hit priority: torso/root first, then head.
     for _, name in ipairs({"HumanoidRootPart", "UpperTorso", "Head"}) do
@@ -2232,8 +2227,14 @@ loop(0.15, function()
     end
     run.shootTarget = m
     if not o then
-        -- No camera steering or automatic approach: wait until the selected target enters the screen.
-        moveTo(nil)
+        local p = head(m)
+        local r = root()
+        if p and r and sus[m] and sus[m].monster then
+            local away = (r.Position - p.Position) * Vector3.new(1, 0, 1)
+            if away.Magnitude > 0.1 then moveTo(r.Position + away.Unit * 14) end
+        elseif p and r then
+            moveTo(Vector3.new(p.Position.X, 0, A("LaneZ", r.Position.Z)))
+        end
         return
     end
     if run.parasite and not (sus[m] and sus[m].sure == PARA_TXT) then return end -- the Hitchhiker jumped (or is mid-flight) since this target was picked
