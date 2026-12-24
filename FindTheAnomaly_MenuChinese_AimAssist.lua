@@ -481,7 +481,7 @@ function UI.tab(name, order)
     btn.MouseEnter:Connect(function() if not page.Visible then tween(btn, 0.15, {TextColor3 = C.text}) end end)
     btn.MouseLeave:Connect(function() if not page.Visible then tween(btn, 0.2, {TextColor3 = C.muted}) end end)
     tabs[#tabs + 1] = t
-    if #tabs == 1 then select() else paintTabs() end
+    if name ~= "主题设置" and not UI.mainTabSelected then UI.mainTabSelected = true select() else paintTabs() end
     return t
 end
 
